@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bangladesh 64 Districts Exact Red SVG Generator</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #B91C1C;
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.25);
+    }
+    .btn:hover { background: #7F1D1D; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .status {
+      font-size: 13px;
+      color: #475569;
+      font-weight: 500;
+    }
+    #map-container {
+      width: 100%;
+      max-width: 600px;
+    }
+    #map-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button id="download-btn" class="btn" disabled>Download Exact .SVG</button>
+    <span id="status-text" class="status">আসল ৬৪ জেলার GIS ম্যাপ লোড হচ্ছে...</span>
+  </div>
+
+  <div id="map-container"></div>
+
+  <script>
+    // আপনার আপলোড করা ছবির হুবহু ৫টি লেভেল অনুযায়ী লাল রঙের শেড
+    const TIERS = {
+      1: { color: "#7F1D1D", label: "Same day" },
+      2: { color: "#B91C1C", label: "Next day" },
+      3: { color: "#EF4444", label: "2 days" },
+      4: { color: "#FCA5A5", label: "2–3 days" },
+      5: { color: "#FEE2E2", label: "3–4 days" }
+    };
+
+    // ছবির হুবহু অনুযায়ী ৬৪ জেলার ডেলিভারি লেভেল (১ = সবচেয়ে গাঢ়, ৫ = সবচেয়ে হালকা)
+    const DISTRICT_TIER = {
+      // Tier 1: Same day (ঢাকা, নারায়ণগঞ্জ, মুন্সীগঞ্জ)
+      dhaka: 1, narayanganj: 1, munshiganj: 1,
+
+      // Tier 2: Next day (গাজীপুর, নরসিংদী, মানিকগঞ্জ, চট্টগ্রাম)
+      gazipur: 2, narsingdi: 2, manikganj: 2, chittagong: 2, chattogram: 2,
+
+      // Tier 3: 2 days
+      rangpur: 3, bogra: 3, bogura: 3, sirajganj: 3, pabna: 3, rajshahi: 3,
+      tangail: 3, mymensingh: 3, kishoreganj: 3, kishorganj: 3, faridpur: 3,
+      jessore: 3, jashore: 3, khulna: 3, barisal: 3, barishal: 3,
+      brahmanbaria: 3, brahamanbaria: 3, comilla: 3, cumilla: 3, feni: 3, sylhet: 3,
+
+      // Tier 4: 2–3 days
+      dinajpur: 4, nilphamari: 4, gaibandha: 4, gaibanda: 4, joypurhat: 4, jaipurhat: 4,
+      naogaon: 4, nawabganj: 4, chapainawabganj: 4, natore: 4,
+      sherpur: 4, jamalpur: 4, netrakona: 4, netrokona: 4,
+      maulvibazar: 4, moulvibazar: 4, habiganj: 4,
+      rajbari: 4, gopalganj: 4, madaripur: 4, shariatpur: 4,
+      kushtia: 4, meherpur: 4, chuadanga: 4, jhenaidah: 4, jhenaidaha: 4, magura: 4, narail: 4, bagerhat: 4,
+      pirojpur: 4, jhalokati: 4, jhalakathi: 4, barguna: 4,
+      chandpur: 4, lakshmipur: 4, noakhali: 4,
+
+      // Tier 5: 3–4 days
+      panchagarh: 5, panchagar: 5, thakurgaon: 5, lalmonirhat: 5, kurigram: 5,
+      sunamganj: 5, satkhira: 5, patuakhali: 5, bhola: 5,
+      coxsbazar: 5, khagrachhari: 5, khagrachari: 5, rangamati: 5, bandarban: 5
+    };
+
+    // ৮টি বিভাগীয় হাব ডটের আসল ভৌগোলিক অবস্থান [Longitude, Latitude]
+    const HUBS = [
+      { name: "Rangpur",    coords: [89.25, 25.74] },
+      { name: "Mymensingh", coords: [90.40, 24.75] },
+      { name: "Sylhet",     coords: [91.87, 24.90] },
+      { name: "Rajshahi",   coords: [88.60, 24.37] },
+      { name: "Dhaka",      coords: [90.41, 23.81] },
+      { name: "Khulna",     coords: [89.54, 22.82] },
+      { name: "Barishal",   coords: [90.35, 22.70] },
+      { name: "Chattogram", coords: [91.83, 22.34] }
+    ];
+
+    const GEOJSON_URLS = [
+      "https://cdn.jsdelivr.net/gh/wmgeolab/geoBoundaries@9469f09/releaseData/gbOpen/BGD/ADM2/geoBoundaries-BGD-ADM2_simplified.geojson",
+      "https://raw.githubusercontent.com/wmgeolab/geoBoundaries/9469f09/releaseData/gbOpen/BGD/ADM2/geoBoundaries-BGD-ADM2_simplified.geojson"
+    ];
+
+    function normalizeName(name) {
+      return (name || "").toLowerCase().replace(/[^a-z]/g, "");
+    }
+
+    async function loadGeoJSON() {
+      for (const url of GEOJSON_URLS) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+        } catch (e) {}
+      }
+      throw new Error("GeoJSON লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।");
+    }
+
+    async function initMap() {
+      const statusEl = document.getElementById("status-text");
+      const downloadBtn = document.getElementById("download-btn");
+
+      try {
+        const geojson = await loadGeoJSON();
+
+        const width = 600;
+        const height = 820;
+
+        // SVG তৈরি
+        const svg = d3.select("#map-container")
+          .append("svg")
+          .attr("id", "bd-exact-svg")
+          .attr("xmlns", "http://www.w3.org/2000/svg")
+          .attr("viewBox", `0 0 ${width} ${height}`)
+          .attr("width", width)
+          .attr("height", height);
+
+        // স্টাইল যুক্ত করা (যাতে ডাউনলোড করা SVG-তেও রঙ ঠিক থাকে)
+        svg.append("defs").append("style").text(`
+          .card-bg { fill: #FFFFFF; stroke: #E5E7EB; stroke-width: 1.5; }
+          .district { stroke: #FFFFFF; stroke-width: 0.75; stroke-linejoin: round; cursor: pointer; transition: opacity 0.2s; }
+          .district:hover { stroke: #111827; stroke-width: 1.3; opacity: 0.9; }
+          .tier-1 { fill: #7F1D1D; }
+          .tier-2 { fill: #B91C1C; }
+          .tier-3 { fill: #EF4444; }
+          .tier-4 { fill: #FCA5A5; }
+          .tier-5 { fill: #FEE2E2; }
+          .hub-dot { fill: #EAB308; stroke: #1F2937; stroke-width: 1.4; pointer-events: none; }
+          .legend-text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 500; fill: #4B5563; }
+        `);
+
+        // রাউন্ডেড কার্ড ব্যাকগ্রাউন্ড
+        svg.append("rect")
+          .attr("class", "card-bg")
+          .attr("x", 14)
+          .attr("y", 8)
+          .attr("width", 572)
+          .attr("height", 804)
+          .attr("rx", 18);
+
+        // আসল ভৌগোলিক প্রজেকশন (Mercator)
+        const projection = d3.geoMercator()
+          .fitExtent([[38, 28], [562, 742]], geojson);
+
+        const pathGen = d3.geoPath().projection(projection);
+
+        // ৬৪ জেলার আসল পাথ আঁকা
+        const mapGroup = svg.append("g").attr("id", "bangladesh-64-districts");
+
+        mapGroup.selectAll("path")
+          .data(geojson.features)
+          .enter()
+          .append("path")
+          .attr("id", d => "dist-" + normalizeName(d.properties.shapeName))
+          .attr("class", d => {
+            const key = normalizeName(d.properties.shapeName);
+            const tier = DISTRICT_TIER[key] || 4;
+            return `district tier-${tier}`;
+          })
+          .attr("d", pathGen)
+          .append("title")
+          .text(d => {
+            const name = d.properties.shapeName;
+            const tier = DISTRICT_TIER[normalizeName(name)] || 4;
+            return `${name} (${TIERS[tier].label})`;
+          });
+
+        // ৮টি বিভাগীয় হাব ডট (আসল Lat/Lon অনুযায়ী)
+        const hubGroup = svg.append("g").attr("id", "division-hub-dots");
+        hubGroup.selectAll("circle")
+          .data(HUBS)
+          .enter()
+          .append("circle")
+          .attr("class", "hub-dot")
+          .attr("cx", d => projection(d.coords)[0])
+          .attr("cy", d => projection(d.coords)[1])
+          .attr("r", d => d.name === "Dhaka" ? 4.6 : 4.2)
+          .append("title")
+          .text(d => `${d.name} Hub`);
+
+        // নিচের লিজেন্ড (Same day - 3–4 days)
+        const legend = svg.append("g")
+          .attr("id", "delivery-legend")
+          .attr("transform", "translate(38, 768)");
+
+        const legendItems = [
+          { tier: 1, x: 0,   label: "Same day" },
+          { tier: 2, x: 104, label: "Next day" },
+          { tier: 3, x: 205, label: "2 days" },
+          { tier: 4, x: 291, label: "2–3 days" },
+          { tier: 5, x: 394, label: "3–4 days" }
+        ];
+
+        legendItems.forEach(item => {
+          legend.append("rect")
+            .attr("x", item.x)
+            .attr("y", 0)
+            .attr("width", 17)
+            .attr("height", 17)
+            .attr("rx", 4.5)
+            .attr("class", `tier-${item.tier}`);
+
+          legend.append("text")
+            .attr("x", item.x + 24)
+            .attr("y", 13)
+            .attr("class", "legend-text")
+            .text(item.label);
+        });
+
+        statusEl.textContent = "রেডি! ৬৪ জেলার প্রতিটি বাঁকসহ আসল ম্যাপ তৈরি হয়েছে।";
+        downloadBtn.disabled = false;
+
+        // .svg ফাইল হিসেবে ডাউনলোড বাটন
+        downloadBtn.addEventListener("click", () => {
+          const svgNode = document.getElementById("bd-exact-svg");
+          const serializer = new XMLSerializer();
+          const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(svgNode);
+          const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "bangladesh-64-districts-red.svg";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+
+      } catch (err) {
+        statusEl.textContent = "ত্রুটি: " + err.message;
+      }
+    }
+
+    initMap();
+  </script>
+</body>
+</html>
