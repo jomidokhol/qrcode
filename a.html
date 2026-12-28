@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lalpur Live — Standalone Admin Control Center</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fafafa;
+      --border: #e5e5e5;
+      --ink: #0a0a0a;
+      --muted: #6b7280;
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #0a0a0a;
+      color: #ffffff;
+      padding: 0 24px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--red);
+    }
+    .brand { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { color: var(--red); }
+    .layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: calc(100vh - 58px);
+    }
+    aside {
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .nav-btn:hover { background: #efefef; color: var(--ink); }
+    .nav-btn.active { background: var(--ink); color: #ffffff; }
+    main { padding: 28px; max-width: 1200px; width: 100%; }
+    h1, h2, h3 { margin-top: 0; letter-spacing: -0.02em; }
+    h2 { font-size: 22px; border-bottom: 1px solid var(--ink); padding-bottom: 10px; margin-bottom: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 18px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .kpi-val { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .form-row { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #1f2937; }
+    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d4d4d4;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); }
+    textarea { min-height: 140px; resize: vertical; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--red); border-color: var(--red); }
+    .btn-outline { background: #fff; color: var(--ink); }
+    .btn-outline:hover { background: #f3f4f6; color: var(--ink); border-color: var(--ink); }
+    .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn-red:hover { background: var(--red-dark); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .bar-wrap { background: #f3f4f6; height: 8px; width: 100%; margin-top: 6px; }
+    .bar-fill { background: var(--red); height: 100%; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0a0a0a;
+      color: #fff;
+      padding: 11px 16px;
+      font-size: 12px;
+      border-left: 3px solid var(--red);
+      z-index: 60;
+      display: none;
+    }
+    .auth-gate {
+      max-width: 460px;
+      margin: 80px auto;
+      padding: 32px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+    .inline-checks { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 12px 0; font-size: 13px; }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-btn { width: auto; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Lalpur <span>Live</span> · Admin Control</div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span id="userBadge" style="font-size:12px;color:#d4d4d4;"></span>
+      <button id="btnSignOut" class="btn btn-sm hidden" style="border-color:#525252;">Sign Out</button>
+    </div>
+  </header>
+
+  <div id="authGate" class="auth-gate">
+    <h1 style="font-size:24px;margin-bottom:8px;">Administrator Sign In</h1>
+    <p style="font-size:13px;color:#525252;margin-bottom:22px;">
+      Sign in with your verified Google admin account to manage Lalpur Live news, divisions, SEO metadata, homepage layout, and reader analytics.
+    </p>
+    <button id="btnSignIn" class="btn" style="width:100%;justify-content:center;padding:12px;">
+      Sign in with Google
+    </button>
+    <p id="authError" style="font-size:12px;color:#dc2626;margin-top:14px;"></p>
+
+    <details style="margin-top:24px;text-align:left;font-size:12px;color:#525252;">
+      <summary style="cursor:pointer;font-weight:600;">Firebase Connection Config</summary>
+      <textarea id="cfgOverrideInput" style="margin-top:10px;font-family:monospace;font-size:11px;min-height:140px;"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button id="btnSaveCfg" class="btn btn-sm btn-outline" type="button">Apply Config</button>
+        <button id="btnResetCfg" class="btn btn-sm btn-outline" type="button">Reset Default</button>
+      </div>
+    </details>
+  </div>
+
+  <div id="appShell" class="layout hidden">
+    <aside>
+      <button class="nav-btn active" data-tab="analytics">Analytics &amp; IP Profiles</button>
+      <button class="nav-btn" data-tab="news">News Manager</button>
+      <button class="nav-btn" data-tab="taxonomy">Divisions &amp; Categories</button>
+      <button class="nav-btn" data-tab="marquee">Marquee Ticker</button>
+      <button class="nav-btn" data-tab="homepage">Homepage Layout</button>
+      <button class="nav-btn" data-tab="settings">Site, Logo &amp; SEO</button>
+      <button class="nav-btn" data-tab="social">Social Media</button>
+      <button class="nav-btn" data-tab="users">User &amp; Role Control</button>
+    </aside>
+
+    <main>
+      <!-- ANALYTICS TAB -->
+      <section id="tab-analytics" class="tab-panel">
+        <h2>Analytics &amp; Visitor Profile Insights</h2>
+        <div class="grid-4" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:12px;">Reader Interest by Category</h3>
+            <div id="categoryAffinityChart"></div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px;margin-bottom:12px;">Top Performing Articles</h3>
+            <table>
+              <thead><tr><th>Headline</th><th>Category</th><th>Views</th></tr></thead>
+              <tbody id="topArticlesBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px;overflow-x:auto;">
+          <h3 style="font-size:15px;margin-bottom:12px;">Visitor IP Profiles (Algorithm Telemetry)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Masked IP</th>
+                <th>Device / Browser</th>
+                <th>Top Category</th>
+                <th>Total Reads</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="visitorProfilesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- NEWS TAB -->
+      <section id="tab-news" class="tab-panel hidden">
+        <h2>News Editor &amp; Publishing</h2>
+        <div class="card" style="margin-bottom:24px;">
+          <form id="articleForm">
+            <input type="hidden" id="artId" />
+            <div class="grid-2">
+              <div class="form-row">
+                <label>Headline *</label>
+                <input type="text" id="artTitle" required maxlength="220" placeholder="Enter headline..." />
+              </div>
+              <div class="form-row">
+                <label>URL Slug (ASCII letters, numbers, hyphens) *</label>
+                <input type="text" id="artSlug" required maxlength="240" placeholder="auto-generated-slug" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-row">
+                <label>Division</label>
+                <select id="artDivision"></select>
+              </div>
+              <div class="form-row">
+                <label>Category</label>
+                <select id="artCategory"></select>
+              </div>
+              <div class="form-row">
+                <label>Subcategory</label>
+                <select id="artSubcategory"></select>
+              </div>
+              <div class="form-row">
+                <label>Author Name *</label>
+                <input type="text" id="artAuthor" required maxlength="100" value="Lalpur Live Desk" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>Cover Image URL</label>
+              <input type="url" id="artCover" maxlength="1000" placeholder="https://..." />
+            </div>
+
+            <div class="form-row">
+              <label>Short Summary / Excerpt</label>
+              <textarea id="artExcerpt" maxlength="500" style="min-height:70px;" placeholder="Concise summary for cards and social shares..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <label>Article Content *</label>
+              <div class="toolbar">
+                <button type="button" class="btn btn-sm btn-outline" data-fmt="heading">## Subheading</button>
+                <button type="button" class="btn btn-sm btn-outline" data-fmt="quote">&gt; Quote</button>
+                <button type="button" class="btn btn-sm btn-outline" data-fmt="list">- Bullet List</button>
+              </div>
+              <textarea id="artContent" required maxlength="80000" style="min-height:220px;" placeholder="Write your story paragraphs separated by blank lines..."></textarea>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-row">
+                <label>SEO Meta Title (Optional)</label>
+                <input type="text" id="artMetaTitle" maxlength="160" />
+              </div>
+              <div class="form-row">
+                <label>SEO Meta Image URL (Optional)</label>
+                <input type="url" id="artMetaImage" maxlength="1000" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-row">
+                <label>SEO Meta Description</label>
+                <input type="text" id="artMetaDesc" maxlength="320" />
+              </div>
+              <div class="form-row">
+                <label>Tags (comma-separated, max 10)</label>
+                <input type="text" id="artTags" placeholder="natore, local, agriculture" />
+              </div>
+            </div>
+
+            <div class="inline-checks">
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
+                <input type="checkbox" id="artFeatured" /> Featured Lead
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
+                <input type="checkbox" id="artBreaking" /> Breaking Badge
+              </label>
+              <div style="display:inline-flex;align-items:center;gap:8px;">
+                <span>Status:</span>
+                <select id="artStatus" style="width:auto;">
+                  <option value="published">Published</option>
+                  <option value="draft">Draft</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:16px;">
+              <button type="submit" class="btn">Save Article</button>
+              <button type="button" id="btnResetArticle" class="btn btn-outline">New / Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="overflow-x:auto;">
+          <h3 style="font-size:15px;margin-bottom:12px;">All Articles</h3>
+          <table>
+            <thead><tr><th>Title</th><th>Division / Category</th><th>Status</th><th>Views</th><th>Actions</th></tr></thead>
+            <tbody id="articlesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAXONOMY TAB -->
+      <section id="tab-taxonomy" class="tab-panel hidden">
+        <h2>Divisions, Categories &amp; Subcategories</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:15px;">1. Add Division</h3>
+            <form id="divForm">
+              <div class="form-row"><label>Division Name *</label><input type="text" id="divName" required maxlength="80" /></div>
+              <div class="form-row"><label>Slug *</label><input type="text" id="divSlug" required maxlength="100" /></div>
+              <div class="form-row"><label>Order</label><input type="number" id="divOrder" value="1" min="0" /></div>
+              <button type="submit" class="btn btn-sm">Add Division</button>
+            </form>
+            <table style="margin-top:14px;">
+              <thead><tr><th>Name</th><th>Slug</th><th></th></tr></thead>
+              <tbody id="divisionsList"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:15px;">2. Add Category</h3>
+            <form id="catForm">
+              <div class="form-row"><label>Parent Division *</label><select id="catDivisionId" required></select></div>
+              <div class="form-row"><label>Category Name *</label><input type="text" id="catName" required maxlength="80" /></div>
+              <div class="form-row"><label>Slug *</label><input type="text" id="catSlug" required maxlength="100" /></div>
+              <div class="form-row"><label>Order</label><input type="number" id="catOrder" value="1" min="0" /></div>
+              <button type="submit" class="btn btn-sm">Add Category</button>
+            </form>
+            <table style="margin-top:14px;">
+              <thead><tr><th>Name</th><th>Division</th><th></th></tr></thead>
+              <tbody id="categoriesList"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <h3 style="font-size:15px;">3. Add Subcategory</h3>
+          <form id="subForm" class="grid-2">
+            <div class="form-row"><label>Parent Category *</label><select id="subCategoryId" required></select></div>
+            <div class="form-row"><label>Subcategory Name *</label><input type="text" id="subName" required maxlength="80" /></div>
+            <div class="form-row"><label>Slug *</label><input type="text" id="subSlug" required maxlength="100" /></div>
+            <div class="form-row"><label>Order</label><input type="number" id="subOrder" value="1" min="0" /></div>
+            <div><button type="submit" class="btn btn-sm">Add Subcategory</button></div>
+          </form>
+          <table style="margin-top:14px;">
+            <thead><tr><th>Name</th><th>Category</th><th>Slug</th><th></th></tr></thead>
+            <tbody id="subcategoriesList"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MARQUEE TAB -->
+      <section id="tab-marquee" class="tab-panel hidden">
+        <h2>Breaking News Marquee Ticker</h2>
+        <div class="card" style="margin-bottom:20px;">
+          <form id="marqueeForm">
+            <div class="form-row"><label>Ticker Headline *</label><input type="text" id="mqText" required maxlength="240" /></div>
+            <div class="grid-2">
+              <div class="form-row"><label>Optional Link URL (e.g. /news/slug)</label><input type="text" id="mqLink" maxlength="1000" /></div>
+              <div class="form-row"><label>Order</label><input type="number" id="mqOrder" value="1" min="0" /></div>
+            </div>
+            <button type="submit" class="btn btn-sm">Add Marquee Item</button>
+          </form>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Text</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="marqueeList"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- HOMEPAGE LAYOUT TAB -->
+      <section id="tab-homepage" class="tab-panel hidden">
+        <h2>Homepage Customization</h2>
+        <div class="card">
+          <form id="homepageForm">
+            <div class="grid-2">
+              <div class="form-row">
+                <label>Hero Layout Mode</label>
+                <select id="hpLayout">
+                  <option value="editorial-split">Editorial Split (Lead + Most Read)</option>
+                  <option value="full-bleed">Full-Bleed Cinematic Hero</option>
+                  <option value="minimal-list">Minimal Text-First Lead</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>Personalized Section Title</label>
+                <input type="text" id="hpFeaturedTitle" maxlength="100" />
+              </div>
+              <div class="form-row">
+                <label>Articles Per Page</label>
+                <input type="number" id="hpPerPage" min="4" max="50" value="12" />
+              </div>
+              <div class="form-row">
+                <label>Marquee Speed (seconds)</label>
+                <input type="number" id="hpMqSpeed" min="10" max="120" value="36" />
+              </div>
+            </div>
+            <div class="inline-checks">
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowMarquee" /> Show Breaking Marquee</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowPersonalized" /> Enable IP Personalized Feed</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowExportNotice" /> Show Temporary Admin Export Link in Footer</label>
+            </div>
+
+            <h3 style="font-size:14px;margin:18px 0 10px;">Custom Category Sections</h3>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <input type="text" id="secTitleInput" placeholder="Section title" />
+              <select id="secCatSelect"></select>
+            </div>
+            <button type="button" id="btnAddHpSection" class="btn btn-sm btn-outline" style="margin-bottom:12px;">Add Homepage Section</button>
+            <div id="hpSectionsList" style="margin-bottom:18px;"></div>
+
+            <button type="submit" class="btn">Save Homepage Configuration</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SITE SETTINGS TAB -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <h2>Site Branding, Logo &amp; Meta Settings</h2>
+        <div class="card">
+          <form id="settingsForm">
+            <div class="grid-2">
+              <div class="form-row"><label>Site Name *</label><input type="text" id="setSiteName" required maxlength="100" /></div>
+              <div class="form-row"><label>Tagline</label><input type="text" id="setTagline" maxlength="200" /></div>
+              <div class="form-row"><label>Horizontal Logo URL</label><input type="url" id="setLogoUrl" maxlength="1000" /></div>
+              <div class="form-row"><label>Favicon URL</label><input type="url" id="setFaviconUrl" maxlength="1000" /></div>
+            </div>
+            <div class="form-row"><label>Default SEO Meta Title</label><input type="text" id="setMetaTitle" maxlength="160" /></div>
+            <div class="form-row"><label>Default SEO Meta Description</label><textarea id="setMetaDesc" maxlength="320" style="min-height:80px;"></textarea></div>
+            <div class="grid-2">
+              <div class="form-row"><label>Meta Keywords</label><input type="text" id="setMetaKeywords" maxlength="300" /></div>
+              <div class="form-row"><label>Default Social Meta Banner URL</label><input type="url" id="setMetaBanner" maxlength="1000" /></div>
+            </div>
+            <button type="submit" class="btn">Save Site &amp; Meta Settings</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SOCIAL MEDIA TAB -->
+      <section id="tab-social" class="tab-panel hidden">
+        <h2>Social Media Channels</h2>
+        <div class="card" style="margin-bottom:20px;">
+          <form id="socialForm" class="grid-2">
+            <div class="form-row">
+              <label>Platform</label>
+              <select id="socPlatform">
+                <option value="Facebook">Facebook</option>
+                <option value="YouTube">YouTube</option>
+                <option value="X">X / Twitter</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Telegram">Telegram</option>
+                <option value="LinkedIn">LinkedIn</option>
+              </select>
+            </div>
+            <div class="form-row"><label>Display Label</label><input type="text" id="socLabel" placeholder="Facebook Page" /></div>
+            <div class="form-row"><label>Profile URL *</label><input type="url" id="socUrl" required placeholder="https://..." /></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px;"><button type="submit" class="btn btn-sm">Add Social Link</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Platform</th><th>Label</th><th>URL</th><th></th></tr></thead>
+            <tbody id="socialList"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- USERS TAB -->
+      <section id="tab-users" class="tab-panel hidden">
+        <h2>User &amp; Role Control</h2>
+        <div class="card" style="margin-bottom:20px;">
+          <h3 style="font-size:15px;">Grant Admin Access by User UID</h3>
+          <form id="grantAdminForm" class="grid-2">
+            <div class="form-row"><label>User Firebase UID *</label><input type="text" id="admUid" required /></div>
+            <div class="form-row"><label>User Email *</label><input type="text" id="admEmail" required /></div>
+            <div><button type="submit" class="btn btn-sm">Grant Admin Role</button></div>
+          </form>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
+          <h3 style="font-size:15px;">Active Admins</h3>
+          <table>
+            <thead><tr><th>Email</th><th>UID</th><th>Action</th></tr></thead>
+            <tbody id="adminsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px;">Registered Readers &amp; Accounts</h3>
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc,
+      query, limit, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+    const DEFAULT_CFG = {
+  "projectId": "level-evening-ltpdm",
+  "appId": "1:490089947024:web:9dd0087bfd580560ae9d15",
+  "apiKey": "AIzaSyB5-t_jPQ10bShM5xWU10PXQN74K4HIDuQ",
+  "authDomain": "level-evening-ltpdm.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-3b831ec5-d546-4dde-9f41-13ad8c11d700",
+  "storageBucket": "level-evening-ltpdm.firebasestorage.app",
+  "messagingSenderId": "490089947024"
+};
+    const CFG_STORAGE_KEY = 'lalpur_live_admin_cfg_v1';
+
+    function getActiveConfig() {
+      try {
+        const raw = localStorage.getItem(CFG_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return DEFAULT_CFG;
+    }
+
+    const activeCfg = getActiveConfig();
+    document.getElementById('cfgOverrideInput').value = JSON.stringify(activeCfg, null, 2);
+    document.getElementById('btnSaveCfg').onclick = () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('cfgOverrideInput').value);
+        localStorage.setItem(CFG_STORAGE_KEY, JSON.stringify(parsed));
+        location.reload();
+      } catch (e) {
+        alert('Invalid JSON config');
+      }
+    };
+    document.getElementById('btnResetCfg').onclick = () => {
+      localStorage.removeItem(CFG_STORAGE_KEY);
+      location.reload();
+    };
+
+    const app = initializeApp(activeCfg);
+    const auth = getAuth(app);
+    const db = getFirestore(app, activeCfg.firestoreDatabaseId || '(default)');
+    const provider = new GoogleAuthProvider();
+
+    const state = {
+      user: null,
+      settings: {
+        siteName: 'Lalpur Live',
+        tagline: 'Independent Reporting & Regional Coverage',
+        horizontalLogoUrl: '',
+        faviconUrl: '',
+        metaTitle: 'Lalpur Live — Independent News & Live Updates',
+        metaDescription: 'Lalpur Live delivers fast, verified local and national reporting.',
+        metaKeywords: 'Lalpur Live, Bangladesh news',
+        metaBannerUrl: '',
+        showMarquee: true,
+        marqueeSpeed: 36,
+        homepageLayout: 'editorial-split',
+        showPersonalizedFeed: true,
+        articlesPerPage: 12,
+        featuredSectionTitle: 'Recommended For You',
+        showAdminExportNotice: true,
+        homepageSections: [],
+        socialLinks: []
+      },
+      divisions: [],
+      categories: [],
+      subcategories: [],
+      marqueeItems: [],
+      articles: [],
+      visitors: [],
+      users: [],
+      admins: []
+    };
+
+    function esc(v) {
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function slugify(text) {
+      const ascii = String(text || '').toLowerCase().trim()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+      return ascii || 'item-' + Date.now().toString(36);
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    // Tab Navigation
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+      };
+    });
+
+    // Formatting toolbar
+    document.querySelectorAll('[data-fmt]').forEach((btn) => {
+      btn.onclick = () => {
+        const ta = document.getElementById('artContent');
+        const type = btn.dataset.fmt;
+        const snippet = type === 'heading' ? '\n\n## Section Heading\n\n' : type === 'quote' ? '\n\n> Key quote here\n\n' : '\n\n- Bullet point\n- Second point\n\n';
+        ta.value += snippet;
+        ta.focus();
+      };
+    });
+
+    document.getElementById('btnSignIn').onclick = async () => {
+      document.getElementById('authError').textContent = '';
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        document.getElementById('authError').textContent = err.message || 'Sign in failed';
+      }
+    };
+
+    document.getElementById('btnSignOut').onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user;
+      if (!user) {
+        document.getElementById('authGate').classList.remove('hidden');
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('btnSignOut').classList.add('hidden');
+        document.getElementById('userBadge').textContent = '';
+        return;
+      }
+
+      try {
+        const isBootstrapped = user.email === 'nurt01boost@gmail.com' && user.emailVerified;
+        const adminSnap = await getDoc(doc(db, 'admins', user.uid));
+        if (!isBootstrapped && !adminSnap.exists()) {
+          document.getElementById('authError').textContent = 'Access denied: ' + user.email + ' is not an authorized admin.';
+          await signOut(auth);
+          return;
+        }
+        document.getElementById('authGate').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        document.getElementById('btnSignOut').classList.remove('hidden');
+        document.getElementById('userBadge').textContent = user.email;
+        await loadAllData();
+      } catch (err) {
+        document.getElementById('authError').textContent = err.message;
+      }
+    });
+
+    async function loadAllData() {
+      const [setSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, visSnap, usrSnap, admSnap] = await Promise.all([
+        getDoc(doc(db, 'settings', 'site')),
+        getDocs(query(collection(db, 'divisions'), limit(50))),
+        getDocs(query(collection(db, 'categories'), limit(100))),
+        getDocs(query(collection(db, 'subcategories'), limit(150))),
+        getDocs(query(collection(db, 'marquee_items'), limit(30))),
+        getDocs(query(collection(db, 'articles'), limit(150))),
+        getDocs(query(collection(db, 'visitor_profiles'), limit(150))),
+        getDocs(query(collection(db, 'users'), limit(100))),
+        getDocs(query(collection(db, 'admins'), limit(50))),
+      ]);
+
+      if (setSnap.exists()) {
+        state.settings = { ...state.settings, ...setSnap.data() };
+      }
+      state.divisions = divSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||0)-(b.order||0));
+      state.categories = catSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||0)-(b.order||0));
+      state.subcategories = subSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||0)-(b.order||0));
+      state.marqueeItems = mqSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||0)-(b.order||0));
+      state.articles = artSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.visitors = visSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.users = usrSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.admins = admSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      renderAll();
+    }
+
+    function renderAll() {
+      renderAnalytics();
+      renderTaxonomySelects();
+      renderTaxonomyTables();
+      renderArticlesTable();
+      renderMarquee();
+      renderSettingsForms();
+      renderSocial();
+      renderUsers();
+    }
+
+    function renderAnalytics() {
+      const totalViews = state.articles.reduce((s, a) => s + (a.views || 0), 0);
+      const publishedCount = state.articles.filter(a => a.status === 'published').length;
+      document.getElementById('kpiGrid').innerHTML = [
+        ['Published Stories', publishedCount],
+        ['Total Articles', state.articles.length],
+        ['Total Article Views', totalViews.toLocaleString()],
+        ['Tracked IP Profiles', state.visitors.length]
+      ].map(([l, v]) => '<div class="card"><div class="kpi-label">' + esc(l) + '</div><div class="kpi-val">' + esc(v) + '</div></div>').join('');
+
+      const catScores = {};
+      state.visitors.forEach(v => {
+        Object.entries(v.categoryScores || {}).forEach(([cid, score]) => {
+          catScores[cid] = (catScores[cid] || 0) + Number(score || 0);
+        });
+      });
+      const catEntries = Object.entries(catScores).sort((a,b) => b[1]-a[1]).slice(0, 8);
+      const maxScore = Math.max(1, ...catEntries.map(e => e[1]));
+      const catChart = document.getElementById('categoryAffinityChart');
+      if (catEntries.length === 0) {
+        catChart.innerHTML = '<p style="font-size:12px;color:#6b7280;">No visitor reading data yet.</p>';
+      } else {
+        catChart.innerHTML = catEntries.map(([cid, val]) => {
+          const name = (state.categories.find(c => c.id === cid) || {}).name || cid;
+          const pct = Math.round((val / maxScore) * 100);
+          return '<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span>' + esc(name) + '</span><span>' + val + ' pts</span></div><div class="bar-wrap"><div class="bar-fill" style="width:' + pct + '%"></div></div></div>';
+        }).join('');
+      }
+
+      const topArts = [...state.articles].sort((a,b) => (b.views||0)-(a.views||0)).slice(0, 6);
+      document.getElementById('topArticlesBody').innerHTML = topArts.map(a =>
+        '<tr><td>' + esc(a.title) + '</td><td>' + esc(a.categoryName || '-') + '</td><td style="font-family:monospace;">' + (a.views||0) + '</td></tr>'
+      ).join('') || '<tr><td colspan="3">No articles yet.</td></tr>';
+
+      document.getElementById('visitorProfilesBody').innerHTML = state.visitors.map(v => {
+        const topCatEntry = Object.entries(v.categoryScores || {}).sort((a,b)=>b[1]-a[1])[0];
+        const topCatName = topCatEntry ? ((state.categories.find(c=>c.id===topCatEntry[0])||{}).name || topCatEntry[0]) : '-';
+        return '<tr>' +
+          '<td style="font-family:monospace;">' + esc(v.ipMasked) + '</td>' +
+          '<td>' + esc(v.deviceType + ' / ' + v.browser) + '</td>' +
+          '<td>' + esc(topCatName) + '</td>' +
+          '<td style="font-family:monospace;">' + (v.totalViews||0) + '</td>' +
+          '<td>' + (v.isBlocked ? '<span style="color:#dc2626;font-weight:600;">Blocked</span>' : 'Active') + '</td>' +
+          '<td><button class="btn btn-sm btn-outline" data-block-vid="' + esc(v.id) + '" data-blocked="' + (v.isBlocked ? '1':'0') + '">' + (v.isBlocked ? 'Unblock' : 'Block') + '</button></td>' +
+          '</tr>';
+      }).join('') || '<tr><td colspan="6">No visitor profiles tracked yet.</td></tr>';
+
+      document.querySelectorAll('[data-block-vid]').forEach(btn => {
+        btn.onclick = async () => {
+          const vid = btn.dataset.blockVid;
+          const nextBlocked = btn.dataset.blocked !== '1';
+          await updateDoc(doc(db, 'visitor_profiles', vid), { isBlocked: nextBlocked });
+          toast(nextBlocked ? 'Visitor blocked' : 'Visitor unblocked');
+          await loadAllData();
+        };
+      });
+    }
+
+    function renderTaxonomySelects() {
+      const divSel = document.getElementById('artDivision');
+      const catDivSel = document.getElementById('catDivisionId');
+      const secCatSel = document.getElementById('secCatSelect');
+      divSel.innerHTML = '<option value="">None</option>' + state.divisions.map(d => '<option value="' + esc(d.id) + '">' + esc(d.name) + '</option>').join('');
+      catDivSel.innerHTML = state.divisions.map(d => '<option value="' + esc(d.id) + '">' + esc(d.name) + '</option>').join('');
+      secCatSel.innerHTML = state.categories.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('');
+      document.getElementById('subCategoryId').innerHTML = state.categories.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('');
+      syncArticleCategoryOptions();
+    }
+
+    function syncArticleCategoryOptions() {
+      const divId = document.getElementById('artDivision').value;
+      const catSel = document.getElementById('artCategory');
+      const filteredCats = divId ? state.categories.filter(c => c.divisionId === divId) : state.categories;
+      catSel.innerHTML = '<option value="">None</option>' + filteredCats.map(c => '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>').join('');
+      syncArticleSubcategoryOptions();
+    }
+
+    function syncArticleSubcategoryOptions() {
+      const catId = document.getElementById('artCategory').value;
+      const subSel = document.getElementById('artSubcategory');
+      const filteredSubs = catId ? state.subcategories.filter(s => s.categoryId === catId) : [];
+      subSel.innerHTML = '<option value="">None</option>' + filteredSubs.map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>').join('');
+    }
+
+    document.getElementById('artDivision').onchange = syncArticleCategoryOptions;
+    document.getElementById('artCategory').onchange = syncArticleSubcategoryOptions;
+    document.getElementById('artTitle').oninput = (e) => {
+      if (!document.getElementById('artId').value) {
+        document.getElementById('artSlug').value = slugify(e.target.value);
+      }
+    };
+    document.getElementById('divName').oninput = (e) => { document.getElementById('divSlug').value = slugify(e.target.value); };
+    document.getElementById('catName').oninput = (e) => { document.getElementById('catSlug').value = slugify(e.target.value); };
+    document.getElementById('subName').oninput = (e) => { document.getElementById('subSlug').value = slugify(e.target.value); };
+
+    // Article Submit
+    document.getElementById('articleForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('artId').value;
+      const title = document.getElementById('artTitle').value.trim();
+      const slug = slugify(document.getElementById('artSlug').value || title);
+      const divId = document.getElementById('artDivision').value;
+      const catId = document.getElementById('artCategory').value;
+      const subId = document.getElementById('artSubcategory').value;
+      const divObj = state.divisions.find(d => d.id === divId);
+      const catObj = state.categories.find(c => c.id === catId);
+      const subObj = state.subcategories.find(s => s.id === subId);
+      const content = document.getElementById('artContent').value.trim();
+      const wordCount = content.split(/\s+/).filter(Boolean).length;
+      const readTimeMinutes = Math.max(1, Math.min(120, Math.ceil(wordCount / 180)));
+      const tags = document.getElementById('artTags').value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 10);
+
+      const existing = id ? state.articles.find(a => a.id === id) : null;
+      const payload = {
+        title: title.slice(0, 220),
+        slug: slug.slice(0, 240),
+        excerpt: document.getElementById('artExcerpt').value.trim().slice(0, 500),
+        content: content.slice(0, 80000),
+        coverImageUrl: document.getElementById('artCover').value.trim().slice(0, 1000),
+        divisionId: divId,
+        divisionName: divObj ? divObj.name : '',
+        categoryId: catId,
+        categoryName: catObj ? catObj.name : '',
+        subcategoryId: subId,
+        subcategoryName: subObj ? subObj.name : '',
+        authorName: (document.getElementById('artAuthor').value.trim() || 'Editorial Desk').slice(0, 100),
+        authorId: existing ? existing.authorId : state.user.uid,
+        status: document.getElementById('artStatus').value,
+        isFeatured: document.getElementById('artFeatured').checked,
+        isBreaking: document.getElementById('artBreaking').checked,
+        views: existing ? (existing.views || 0) : 0,
+        readTimeMinutes,
+        tags,
+        metaTitle: document.getElementById('artMetaTitle').value.trim().slice(0, 160),
+        metaDescription: document.getElementById('artMetaDesc').value.trim().slice(0, 320),
+        metaImageUrl: document.getElementById('artMetaImage').value.trim().slice(0, 1000),
+        publishedAt: existing?.publishedAt || serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+
+      if (id) {
+        await updateDoc(doc(db, 'articles', id), { ...payload, createdAt: existing.createdAt });
+        toast('Article updated');
+      } else {
+        await addDoc(collection(db, 'articles'), { ...payload, createdAt: serverTimestamp() });
+        toast('Article published');
+      }
+      document.getElementById('articleForm').reset();
+      document.getElementById('artId').value = '';
+      await loadAllData();
+    };
+
+    document.getElementById('btnResetArticle').onclick = () => {
+      document.getElementById('articleForm').reset();
+      document.getElementById('artId').value = '';
+    };
+
+    function renderArticlesTable() {
+      document.getElementById('articlesTableBody').innerHTML = state.articles.map(a =>
+        '<tr>' +
+        '<td><strong>' + esc(a.title) + '</strong><br><span style="font-size:11px;color:#6b7280;">/news/' + esc(a.slug) + '</span></td>' +
+        '<td>' + esc((a.divisionName || '-') + ' / ' + (a.categoryName || '-')) + '</td>' +
+        '<td>' + esc(a.status) + '</td>' +
+        '<td style="font-family:monospace;">' + (a.views||0) + '</td>' +
+        '<td style="white-space:nowrap;">' +
+          '<button class="btn btn-sm btn-outline" data-edit-art="' + esc(a.id) + '">Edit</button> ' +
+          '<button class="btn btn-sm btn-red" data-del-art="' + esc(a.id) + '">Delete</button>' +
+        '</td>' +
+        '</tr>'
+      ).join('') || '<tr><td colspan="5">No articles created yet.</td></tr>';
+
+      document.querySelectorAll('[data-edit-art]').forEach(b => {
+        b.onclick = () => {
+          const a = state.articles.find(x => x.id === b.dataset.editArt);
+          if (!a) return;
+          document.getElementById('artId').value = a.id;
+          document.getElementById('artTitle').value = a.title;
+          document.getElementById('artSlug').value = a.slug;
+          document.getElementById('artDivision').value = a.divisionId || '';
+          syncArticleCategoryOptions();
+          document.getElementById('artCategory').value = a.categoryId || '';
+          syncArticleSubcategoryOptions();
+          document.getElementById('artSubcategory').value = a.subcategoryId || '';
+          document.getElementById('artAuthor').value = a.authorName || '';
+          document.getElementById('artCover').value = a.coverImageUrl || '';
+          document.getElementById('artExcerpt').value = a.excerpt || '';
+          document.getElementById('artContent').value = a.content || '';
+          document.getElementById('artMetaTitle').value = a.metaTitle || '';
+          document.getElementById('artMetaDesc').value = a.metaDescription || '';
+          document.getElementById('artMetaImage').value = a.metaImageUrl || '';
+          document.getElementById('artTags').value = (a.tags || []).join(', ');
+          document.getElementById('artFeatured').checked = Boolean(a.isFeatured);
+          document.getElementById('artBreaking').checked = Boolean(a.isBreaking);
+          document.getElementById('artStatus').value = a.status || 'published';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+
+      document.querySelectorAll('[data-del-art]').forEach(b => {
+        b.onclick = async () => {
+          if (!confirm('Delete this article?')) return;
+          await deleteDoc(doc(db, 'articles', b.dataset.delArt));
+          toast('Article deleted');
+          await loadAllData();
+        };
+      });
+    }
+
+    // Taxonomy Forms
+    document.getElementById('divForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('divName').value.trim();
+      const slug = slugify(document.getElementById('divSlug').value || name);
+      await setDoc(doc(db, 'divisions', slug), {
+        name, slug, order: parseInt(document.getElementById('divOrder').value || '1', 10),
+        isActive: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      e.target.reset();
+      toast('Division added');
+      await loadAllData();
+    };
+
+    document.getElementById('catForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('catName').value.trim();
+      const slug = slugify(document.getElementById('catSlug').value || name);
+      const divisionId = document.getElementById('catDivisionId').value;
+      await setDoc(doc(db, 'categories', slug), {
+        name, slug, divisionId, order: parseInt(document.getElementById('catOrder').value || '1', 10),
+        isActive: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      e.target.reset();
+      toast('Category added');
+      await loadAllData();
+    };
+
+    document.getElementById('subForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('subName').value.trim();
+      const slug = slugify(document.getElementById('subSlug').value || name);
+      const categoryId = document.getElementById('subCategoryId').value;
+      const cat = state.categories.find(c => c.id === categoryId);
+      if (!cat) return;
+      await setDoc(doc(db, 'subcategories', slug), {
+        name, slug, categoryId, divisionId: cat.divisionId,
+        order: parseInt(document.getElementById('subOrder').value || '1', 10),
+        isActive: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      e.target.reset();
+      toast('Subcategory added');
+      await loadAllData();
+    };
+
+    function renderTaxonomyTables() {
+      document.getElementById('divisionsList').innerHTML = state.divisions.map(d =>
+        '<tr><td>' + esc(d.name) + '</td><td>' + esc(d.slug) + '</td><td><button class="btn btn-sm btn-red" data-del-col="divisions" data-del-id="' + esc(d.id) + '">Del</button></td></tr>'
+      ).join('');
+      document.getElementById('categoriesList').innerHTML = state.categories.map(c => {
+        const div = state.divisions.find(d => d.id === c.divisionId);
+        return '<tr><td>' + esc(c.name) + '</td><td>' + esc(div ? div.name : c.divisionId) + '</td><td><button class="btn btn-sm btn-red" data-del-col="categories" data-del-id="' + esc(c.id) + '">Del</button></td></tr>';
+      }).join('');
+      document.getElementById('subcategoriesList').innerHTML = state.subcategories.map(s => {
+        const cat = state.categories.find(c => c.id === s.categoryId);
+        return '<tr><td>' + esc(s.name) + '</td><td>' + esc(cat ? cat.name : s.categoryId) + '</td><td>' + esc(s.slug) + '</td><td><button class="btn btn-sm btn-red" data-del-col="subcategories" data-del-id="' + esc(s.id) + '">Del</button></td></tr>';
+      }).join('');
+
+      document.querySelectorAll('[data-del-col]').forEach(btn => {
+        btn.onclick = async () => {
+          await deleteDoc(doc(db, btn.dataset.delCol, btn.dataset.delId));
+          toast('Item removed');
+          await loadAllData();
+        };
+      });
+    }
+
+    // Marquee
+    document.getElementById('marqueeForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, 'marquee_items'), {
+        text: document.getElementById('mqText').value.trim().slice(0, 240),
+        linkUrl: document.getElementById('mqLink').value.trim().slice(0, 1000),
+        order: parseInt(document.getElementById('mqOrder').value || '1', 10),
+        isActive: true,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      e.target.reset();
+      toast('Marquee item added');
+      await loadAllData();
+    };
+
+    function renderMarquee() {
+      document.getElementById('marqueeList').innerHTML = state.marqueeItems.map(m =>
+        '<tr><td>' + esc(m.text) + '</td><td>' + (m.isActive ? 'Active' : 'Hidden') + '</td><td><button class="btn btn-sm btn-red" data-del-mq="' + esc(m.id) + '">Delete</button></td></tr>'
+      ).join('') || '<tr><td colspan="3">No marquee items yet.</td></tr>';
+      document.querySelectorAll('[data-del-mq]').forEach(b => {
+        b.onclick = async () => {
+          await deleteDoc(doc(db, 'marquee_items', b.dataset.delMq));
+          toast('Marquee removed');
+          await loadAllData();
+        };
+      });
+    }
+
+    // Settings & Homepage Save Helper
+    async function saveSiteSettings(partial) {
+      const next = {
+        ...state.settings,
+        ...partial,
+        updatedAt: serverTimestamp(),
+        updatedBy: state.user.uid
+      };
+      await setDoc(doc(db, 'settings', 'site'), next);
+      state.settings = next;
+      toast('Site configuration saved');
+    }
+
+    function renderSettingsForms() {
+      const s = state.settings;
+      document.getElementById('setSiteName').value = s.siteName || 'Lalpur Live';
+      document.getElementById('setTagline').value = s.tagline || '';
+      document.getElementById('setLogoUrl').value = s.horizontalLogoUrl || '';
+      document.getElementById('setFaviconUrl').value = s.faviconUrl || '';
+      document.getElementById('setMetaTitle').value = s.metaTitle || '';
+      document.getElementById('setMetaDesc').value = s.metaDescription || '';
+      document.getElementById('setMetaKeywords').value = s.metaKeywords || '';
+      document.getElementById('setMetaBanner').value = s.metaBannerUrl || '';
+
+      document.getElementById('hpLayout').value = s.homepageLayout || 'editorial-split';
+      document.getElementById('hpFeaturedTitle').value = s.featuredSectionTitle || 'Recommended For You';
+      document.getElementById('hpPerPage').value = s.articlesPerPage || 12;
+      document.getElementById('hpMqSpeed').value = s.marqueeSpeed || 36;
+      document.getElementById('hpShowMarquee').checked = Boolean(s.showMarquee);
+      document.getElementById('hpShowPersonalized').checked = Boolean(s.showPersonalizedFeed);
+      document.getElementById('hpShowExportNotice').checked = Boolean(s.showAdminExportNotice);
+
+      renderHomepageSectionsList();
+    }
+
+    function renderHomepageSectionsList() {
+      const list = state.settings.homepageSections || [];
+      document.getElementById('hpSectionsList').innerHTML = list.map((sec, idx) =>
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:1px solid #e5e5e5;margin-bottom:6px;font-size:12px;">' +
+        '<span><strong>' + esc(sec.title) + '</strong></span>' +
+        '<button type="button" class="btn btn-sm btn-red" data-del-hpsec="' + idx + '">Remove</button></div>'
+      ).join('');
+      document.querySelectorAll('[data-del-hpsec]').forEach(b => {
+        b.onclick = () => {
+          state.settings.homepageSections.splice(Number(b.dataset.delHpsec), 1);
+          renderHomepageSectionsList();
+        };
+      });
+    }
+
+    document.getElementById('btnAddHpSection').onclick = () => {
+      const catId = document.getElementById('secCatSelect').value;
+      const cat = state.categories.find(c => c.id === catId);
+      const title = document.getElementById('secTitleInput').value.trim() || (cat ? cat.name : '');
+      if (!catId || !title) return;
+      state.settings.homepageSections = [
+        ...(state.settings.homepageSections || []),
+        { id: 'sec-' + Date.now(), title, categoryId: catId, limit: 3, enabled: true }
+      ].slice(0, 10);
+      document.getElementById('secTitleInput').value = '';
+      renderHomepageSectionsList();
+    };
+
+    document.getElementById('homepageForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await saveSiteSettings({
+        homepageLayout: document.getElementById('hpLayout').value,
+        featuredSectionTitle: document.getElementById('hpFeaturedTitle').value.trim(),
+        articlesPerPage: parseInt(document.getElementById('hpPerPage').value || '12', 10),
+        marqueeSpeed: parseInt(document.getElementById('hpMqSpeed').value || '36', 10),
+        showMarquee: document.getElementById('hpShowMarquee').checked,
+        showPersonalizedFeed: document.getElementById('hpShowPersonalized').checked,
+        showAdminExportNotice: document.getElementById('hpShowExportNotice').checked,
+        homepageSections: state.settings.homepageSections || []
+      });
+    };
+
+    document.getElementById('settingsForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await saveSiteSettings({
+        siteName: document.getElementById('setSiteName').value.trim() || 'Lalpur Live',
+        tagline: document.getElementById('setTagline').value.trim(),
+        horizontalLogoUrl: document.getElementById('setLogoUrl').value.trim(),
+        faviconUrl: document.getElementById('setFaviconUrl').value.trim(),
+        metaTitle: document.getElementById('setMetaTitle').value.trim(),
+        metaDescription: document.getElementById('setMetaDesc').value.trim(),
+        metaKeywords: document.getElementById('setMetaKeywords').value.trim(),
+        metaBannerUrl: document.getElementById('setMetaBanner').value.trim()
+      });
+    };
+
+    // Social Media
+    document.getElementById('socialForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const nextLinks = [
+        ...(state.settings.socialLinks || []),
+        {
+          platform: document.getElementById('socPlatform').value,
+          label: document.getElementById('socLabel').value.trim() || document.getElementById('socPlatform').value,
+          url: document.getElementById('socUrl').value.trim()
+        }
+      ].slice(0, 12);
+      await saveSiteSettings({ socialLinks: nextLinks });
+      e.target.reset();
+      renderSocial();
+    };
+
+    function renderSocial() {
+      const links = state.settings.socialLinks || [];
+      document.getElementById('socialList').innerHTML = links.map((s, idx) =>
+        '<tr><td>' + esc(s.platform) + '</td><td>' + esc(s.label) + '</td><td>' + esc(s.url) + '</td><td><button class="btn btn-sm btn-red" data-del-soc="' + idx + '">Remove</button></td></tr>'
+      ).join('') || '<tr><td colspan="4">No social links configured.</td></tr>';
+      document.querySelectorAll('[data-del-soc]').forEach(b => {
+        b.onclick = async () => {
+          const next = [...(state.settings.socialLinks || [])];
+          next.splice(Number(b.dataset.delSoc), 1);
+          await saveSiteSettings({ socialLinks: next });
+          renderSocial();
+        };
+      });
+    }
+
+    // Users & Admins
+    document.getElementById('grantAdminForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const uid = document.getElementById('admUid').value.trim();
+      const email = document.getElementById('admEmail').value.trim();
+      await setDoc(doc(db, 'admins', uid), {
+        uid, email, addedBy: state.user.uid, createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      toast('Admin access granted');
+      await loadAllData();
+    };
+
+    function renderUsers() {
+      document.getElementById('adminsTableBody').innerHTML = state.admins.map(a =>
+        '<tr><td>' + esc(a.email) + '</td><td style="font-family:monospace;font-size:11px;">' + esc(a.uid) + '</td><td>' +
+        (a.uid === state.user.uid ? 'Current' : '<button class="btn btn-sm btn-red" data-rev-adm="' + esc(a.uid) + '">Revoke</button>') +
+        '</td></tr>'
+      ).join('') || '<tr><td colspan="3">Only primary owner email is active.</td></tr>';
+
+      document.querySelectorAll('[data-rev-adm]').forEach(b => {
+        b.onclick = async () => {
+          await deleteDoc(doc(db, 'admins', b.dataset.revAdm));
+          toast('Admin revoked');
+          await loadAllData();
+        };
+      });
+
+      document.getElementById('usersTableBody').innerHTML = state.users.map(u =>
+        '<tr><td>' + esc(u.displayName) + '</td><td>' + esc(u.email) + '</td><td>' + esc(u.role) + '</td><td>' +
+        (u.isBanned ? '<span style="color:#dc2626;">Banned</span>' : 'Active') + '</td><td>' +
+        '<button class="btn btn-sm btn-outline" data-ban-uid="' + esc(u.uid) + '" data-banned="' + (u.isBanned ? '1':'0') + '">' + (u.isBanned ? 'Unban' : 'Ban') + '</button>' +
+        '</td></tr>'
+      ).join('') || '<tr><td colspan="5">No registered users yet.</td></tr>';
+
+      document.querySelectorAll('[data-ban-uid]').forEach(b => {
+        b.onclick = async () => {
+          const nextBan = b.dataset.banned !== '1';
+          await updateDoc(doc(db, 'users', b.dataset.banUid), { isBanned: nextBan, updatedAt: serverTimestamp() });
+          toast(nextBan ? 'User banned' : 'User unbanned');
+          await loadAllData();
+        };
+      });
+    }
+  </script>
+</body>
+</html>
