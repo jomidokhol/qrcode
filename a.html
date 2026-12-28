@@ -152,6 +152,47 @@
     .url-upload-row { display: flex; gap: 8px; align-items: stretch; }
     .url-upload-row input { flex: 1; min-width: 0; }
     .imgbb-upload-btn { white-space: nowrap; flex-shrink: 0; }
+    .info-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid #d4d4d4;
+      background: #f3f4f6;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 700;
+      font-style: italic;
+      cursor: pointer;
+      margin-left: 6px;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .info-btn:hover { background: var(--red); border-color: var(--red); color: #fff; }
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(10, 10, 10, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .info-modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--red);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
     @media (max-width: 820px) {
       .layout { grid-template-columns: 1fr; }
       aside { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); }
@@ -240,7 +281,7 @@
       <button class="nav-btn active" data-tab="analytics">Analytics &amp; IP Profiles</button>
       <button class="nav-btn" data-tab="news">News Manager</button>
       <button class="nav-btn" data-tab="reporters">Reporters Directory</button>
-      <button class="nav-btn" data-tab="taxonomy">Divisions &amp; Categories</button>
+      <button class="nav-btn" data-tab="taxonomy">Departments &amp; Categories</button>
       <button class="nav-btn" data-tab="marquee">Marquee Ticker</button>
       <button class="nav-btn" data-tab="ads">Ad Manager</button>
       <button class="nav-btn" data-tab="homepage">Homepage &amp; Hero</button>
@@ -268,7 +309,8 @@
           </div>
         </div>
         <div class="card" style="margin-top:20px;overflow-x:auto;">
-          <h3 style="font-size:15px;margin-bottom:12px;">Visitor IP Profiles (Algorithm Telemetry)</h3>
+          <h3 id="guestProfilesHeading" style="font-size:15px;margin-bottom:4px;">Guest / Non-Logged-In Visitor IP Profiles (visitor_profiles)</h3>
+          <p id="guestProfilesSub" style="font-size:12px;color:#6b7280;margin:0 0 12px;">Anonymous readers tracked by masked IP before sign-in. Logged-in reader IPs appear under User &amp; Role Control.</p>
           <table>
             <thead>
               <tr>
@@ -297,14 +339,18 @@
                 <input type="text" id="artTitle" required maxlength="220" placeholder="Enter headline..." />
               </div>
               <div class="form-row">
-                <label>URL Slug (ASCII letters, numbers, hyphens) *</label>
-                <input type="text" id="artSlug" required maxlength="240" placeholder="auto-generated-slug" />
+                <label>URL Slug (Max 15 chars auto-generated; ASCII, digits, _ or -) *</label>
+                <div class="url-upload-row">
+                  <input type="text" id="artSlug" required maxlength="240" placeholder="auto_slug_15chr" />
+                  <button type="button" id="btnVerifySlug" class="btn btn-sm btn-outline imgbb-upload-btn">Verify Slug</button>
+                </div>
+                <div id="slugVerifyStatus" style="font-size:11px;margin-top:4px;min-height:16px;"></div>
               </div>
             </div>
 
             <div class="grid-2">
               <div class="form-row">
-                <label>Division</label>
+                <label id="lblArtDepartment">Department</label>
                 <select id="artDivision"></select>
               </div>
               <div class="form-row">
@@ -345,8 +391,23 @@
               </div>
             </div>
 
+            <div class="grid-2">
+              <div class="form-row">
+                <label>News Media Type</label>
+                <select id="artMediaType">
+                  <option value="image">Image / Standard News</option>
+                  <option value="video">Video News (Direct MP4 / WebM URL)</option>
+                  <option value="youtube">YouTube Video News</option>
+                </select>
+              </div>
+              <div class="form-row hidden" id="artVideoUrlRow">
+                <label>Video / YouTube URL *</label>
+                <input type="url" id="artVideoUrl" maxlength="1000" placeholder="https://..." />
+              </div>
+            </div>
+
             <div class="form-row">
-              <label>Cover Image URL</label>
+              <label id="artCoverLabel">Cover Image URL</label>
               <div class="url-upload-row">
                 <input type="url" id="artCover" maxlength="1000" placeholder="https://..." />
                 <button type="button" class="btn btn-sm btn-outline imgbb-upload-btn" data-upload-target="artCover">Upload ImgBB</button>
@@ -389,28 +450,9 @@
               </div>
             </div>
 
-            <div class="grid-2">
-              <div class="form-row">
-                <label>SEO Meta Title (Optional)</label>
-                <input type="text" id="artMetaTitle" maxlength="160" />
-              </div>
-              <div class="form-row">
-                <label>SEO Meta Image URL (Optional)</label>
-                <div class="url-upload-row">
-                  <input type="url" id="artMetaImage" maxlength="1000" />
-                  <button type="button" class="btn btn-sm btn-outline imgbb-upload-btn" data-upload-target="artMetaImage">Upload ImgBB</button>
-                </div>
-              </div>
-            </div>
-            <div class="grid-2">
-              <div class="form-row">
-                <label>SEO Meta Description</label>
-                <input type="text" id="artMetaDesc" maxlength="320" />
-              </div>
-              <div class="form-row">
-                <label>Tags (comma-separated, max 10)</label>
-                <input type="text" id="artTags" placeholder="natore, local, agriculture" />
-              </div>
+            <div class="form-row">
+              <label>Tags (comma-separated, max 10) — SEO Meta Title, Description &amp; Image are generated automatically</label>
+              <input type="text" id="artTags" placeholder="natore, local, agriculture" />
             </div>
 
             <div class="inline-checks">
@@ -439,7 +481,7 @@
         <div class="card" style="overflow-x:auto;">
           <h3 style="font-size:15px;margin-bottom:12px;">All Articles</h3>
           <table>
-            <thead><tr><th>Title</th><th>Division / Category</th><th>Status</th><th>Views</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Title</th><th>Department / Category</th><th>Status</th><th>Views</th><th>Actions</th></tr></thead>
             <tbody id="articlesTableBody"></tbody>
           </table>
         </div>
@@ -481,15 +523,15 @@
 
       <!-- TAXONOMY TAB -->
       <section id="tab-taxonomy" class="tab-panel hidden">
-        <h2>Divisions, Categories &amp; Subcategories</h2>
+        <h2>Departments, Categories &amp; Subcategories</h2>
         <div class="grid-2">
           <div class="card">
-            <h3 style="font-size:15px;">1. Add Division</h3>
+            <h3 style="font-size:15px;">1. Add Department</h3>
             <form id="divForm">
-              <div class="form-row"><label>Division Name *</label><input type="text" id="divName" required maxlength="80" /></div>
+              <div class="form-row"><label>Department Name *</label><input type="text" id="divName" required maxlength="80" /></div>
               <div class="form-row"><label>Slug *</label><input type="text" id="divSlug" required maxlength="100" /></div>
               <div class="form-row"><label>Order</label><input type="number" id="divOrder" value="1" min="0" /></div>
-              <button type="submit" class="btn btn-sm">Add Division</button>
+              <button type="submit" class="btn btn-sm">Add Department</button>
             </form>
             <table style="margin-top:14px;">
               <thead><tr><th>Name</th><th>Slug</th><th></th></tr></thead>
@@ -500,14 +542,14 @@
           <div class="card">
             <h3 style="font-size:15px;">2. Add Category</h3>
             <form id="catForm">
-              <div class="form-row"><label>Parent Division *</label><select id="catDivisionId" required></select></div>
+              <div class="form-row"><label>Parent Department *</label><select id="catDivisionId" required></select></div>
               <div class="form-row"><label>Category Name *</label><input type="text" id="catName" required maxlength="80" /></div>
               <div class="form-row"><label>Slug *</label><input type="text" id="catSlug" required maxlength="100" /></div>
               <div class="form-row"><label>Order</label><input type="number" id="catOrder" value="1" min="0" /></div>
               <button type="submit" class="btn btn-sm">Add Category</button>
             </form>
             <table style="margin-top:14px;">
-              <thead><tr><th>Name</th><th>Division</th><th></th></tr></thead>
+              <thead><tr><th>Name</th><th>Department</th><th></th></tr></thead>
               <tbody id="categoriesList"></tbody>
             </table>
           </div>
@@ -528,14 +570,14 @@
           </table>
         </div>
         <div class="card" style="margin-top:20px;">
-          <h3 style="font-size:15px;">4. Stock Division, Category &amp; Subcategory Push</h3>
+          <h3 style="font-size:15px;">4. Stock Department &amp; Category Push</h3>
           <p style="font-size:12px;color:#525252;margin-top:0;">
-            Push curated Bangladesh News Divisions, Categories &amp; Subcategories in one click (existing slugs are safely skipped).
+            Push all 21 standard News Departments and their 40 Categories in one click (existing slugs are safely skipped; Latest / সর্বশেষ is automatic).
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
             <button type="button" id="btnPushStockAll" class="btn btn-sm">Push Full Stock News Structure (BN)</button>
-            <button type="button" id="btnPushStockBdDivs" class="btn btn-sm btn-outline">Push 8 BD Divisions Only</button>
-            <button type="button" id="btnPushStockCoreCats" class="btn btn-sm btn-outline">Push Core News Categories &amp; Subcategories</button>
+            <button type="button" id="btnPushStockBdDivs" class="btn btn-sm btn-outline">Push 21 Departments Only</button>
+            <button type="button" id="btnPushStockCoreCats" class="btn btn-sm btn-outline">Push Stock Categories Only</button>
           </div>
         </div>
       </section>
@@ -571,7 +613,7 @@
             <div class="grid-2">
               <div class="form-row"><label>Campaign Title *</label><input type="text" id="adTitle" required maxlength="120" placeholder="Sponsor Banner 1" /></div>
               <div class="form-row">
-                <label>Ad Format *</label>
+                <label>Ad Format * <button type="button" class="info-btn" data-info="ad-format" title="Format guide">i</button></label>
                 <select id="adFormat">
                   <option value="image">Image (JPG / PNG / WebP)</option>
                   <option value="gif">Animated GIF</option>
@@ -581,25 +623,34 @@
                   <option value="embed">Custom HTML / Embed Code</option>
                 </select>
               </div>
-              <div class="form-row"><label>Media / Video / YouTube URL</label><div class="url-upload-row"><input type="url" id="adMediaUrl" maxlength="1000" placeholder="https://..." /><button type="button" class="btn btn-sm btn-outline imgbb-upload-btn" data-upload-target="adMediaUrl">Upload ImgBB</button></div></div>
-              <div class="form-row"><label>Destination Click URL *</label><input type="url" id="adClickUrl" maxlength="1000" placeholder="https://..." /></div>
+              <div class="form-row" id="adMediaRow">
+                <label id="adMediaLabel">Media / Video / YouTube URL</label>
+                <div class="url-upload-row">
+                  <input type="url" id="adMediaUrl" maxlength="1000" placeholder="https://..." />
+                  <button type="button" id="adMediaUploadBtn" class="btn btn-sm btn-outline imgbb-upload-btn" data-upload-target="adMediaUrl">Upload ImgBB</button>
+                </div>
+              </div>
+              <div class="form-row" id="adClickUrlRow">
+                <label>Destination Click URL</label>
+                <input type="url" id="adClickUrl" maxlength="1000" placeholder="https://..." />
+              </div>
               <div class="form-row">
-                <label>Placement Slot *</label>
+                <label>Placement Slot * <button type="button" class="info-btn" data-info="ad-placement" title="Placement guide">i</button></label>
                 <select id="adPlacement">
-                  <option value="interstitial">Full-Screen Interstitial (Page Open Popup)</option>
-                  <option value="article-inline">Mid-Article Description Inline (Dismissible)</option>
-                  <option value="related-inline">Inside Related News List (Dismissible)</option>
-                  <option value="grid-inline">Inside Category / Filtered News Grid (Dismissible)</option>
-                  <option value="hero-below">Below Hero / Breaking</option>
-                  <option value="feed-inline">Inline Between Homepage Categories</option>
-                  <option value="article-top">Article Top</option>
-                  <option value="article-bottom">Article Bottom</option>
+                  <option value="hero-below">Below Homepage Marquee (1/3 Centered Compact)</option>
+                  <option value="grid-inline">Random Inside News Card Grid</option>
+                  <option value="article-top">Article Title / Header Area (1/3 Centered)</option>
+                  <option value="article-inline">Mid-Article Description Inline (1/3 Centered)</option>
+                  <option value="article-bottom">Article Bottom (1/3 Centered)</option>
+                  <option value="related-inline">Inside Related News List</option>
+                  <option value="feed-inline">Inline Between Homepage Sections</option>
+                  <option value="interstitial">Full-Screen Interstitial (Blurred Backdrop)</option>
                   <option value="footer-above">Above Footer</option>
                   <option value="all">All Inline Slots</option>
                 </select>
               </div>
               <div class="form-row">
-                <label>Targeting Mode *</label>
+                <label>Targeting Mode * <button type="button" class="info-btn" data-info="ad-targeting" title="Targeting guide">i</button></label>
                 <select id="adTargetMode">
                   <option value="all">Show Everywhere</option>
                   <option value="specific">Show ONLY on Selected Pages / Categories</option>
@@ -609,33 +660,33 @@
               </div>
             </div>
 
-            <div class="form-row" id="adEmbedRow">
-              <label>Custom Embed HTML Code (when Format = Custom Embed)</label>
+            <div class="form-row hidden" id="adEmbedRow">
+              <label>Custom Embed HTML Code</label>
               <textarea id="adEmbedCode" maxlength="10000" style="min-height:90px;font-family:monospace;font-size:12px;" placeholder="<div ...>...</div>"></textarea>
             </div>
 
-            <div class="form-row">
-              <label>Target Pages (used when mode is Specific or Exclude)</label>
+            <div class="form-row hidden" id="adTargetPagesRow">
+              <label>Target Pages</label>
               <div class="check-grid" id="adTargetPagesBox">
                 <label><input type="checkbox" value="home" class="ad-page-chk" /> Home</label>
                 <label><input type="checkbox" value="latest" class="ad-page-chk" /> Latest</label>
                 <label><input type="checkbox" value="article" class="ad-page-chk" /> Article Detail</label>
-                <label><input type="checkbox" value="division" class="ad-page-chk" /> Division Page</label>
+                <label><input type="checkbox" value="division" class="ad-page-chk" /> Department Page</label>
                 <label><input type="checkbox" value="category" class="ad-page-chk" /> Category Page</label>
                 <label><input type="checkbox" value="subcategory" class="ad-page-chk" /> Subcategory Page</label>
                 <label><input type="checkbox" value="search" class="ad-page-chk" /> Search Page</label>
               </div>
             </div>
 
-            <div class="form-row">
-              <label>Target Categories (optional; leave unchecked for any category)</label>
+            <div class="form-row hidden" id="adTargetCatsRow">
+              <label>Target Categories (optional; leave unchecked for any)</label>
               <div class="check-grid" id="adTargetCatsBox"></div>
             </div>
 
             <div class="inline-checks">
               <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="adIsActive" checked /> Active</label>
-              <div style="display:inline-flex;align-items:center;gap:8px;">
-                <span>Full-Screen Auto-Close (Interstitial):</span>
+              <div id="adDurationWrap" class="hidden" style="display:inline-flex;align-items:center;gap:8px;">
+                <span>Full-Screen Auto-Close:</span>
                 <select id="adDuration" style="width:auto;">
                   <option value="3">3 seconds</option>
                   <option value="4" selected>4 seconds</option>
@@ -647,7 +698,7 @@
                 <input type="number" id="adPriority" value="10" min="0" max="1000" style="width:90px;" />
               </div>
             </div>
-            <p style="font-size:11px;color:#6b7280;margin:0 0 12px;">All video ads play strictly muted (no audio). Interstitials are automatically capped at max 25/hour per visitor IP.</p>
+            <p id="adNoteText" style="font-size:11px;color:#6b7280;margin:0 0 12px;">Video ads always play muted. Unneeded fields automatically hide based on format, slot, and targeting mode.</p>
 
             <div style="display:flex;gap:10px;">
               <button type="submit" class="btn">Save Ad Campaign</button>
@@ -709,7 +760,7 @@
             </div>
             <div class="inline-checks">
               <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowMarquee" /> Show Breaking Marquee</label>
-              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowPersonalized" /> Enable IP Personalized Feed</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowPersonalized" /> Reorder Homepage Sections by Visitor Reading Affinity</label>
               <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowExportNotice" /> Show Temporary Admin Export Link in Footer</label>
             </div>
 
@@ -821,15 +872,26 @@
             <tbody id="adminsTableBody"></tbody>
           </table>
         </div>
-        <div class="card">
-          <h3 style="font-size:15px;">Registered Readers &amp; Accounts</h3>
+        <div class="card" style="overflow-x:auto;">
+          <h3 id="usersTableHeading" style="font-size:15px;margin-bottom:4px;">Logged-In Reader Accounts &amp; Tracked IPs</h3>
+          <p style="font-size:12px;color:#6b7280;margin:0 0 12px;">Signed-in accounts are tracked separately from anonymous guest IP profiles.</p>
           <table>
-            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th>IP Address</th><th>Device / Browser</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
             <tbody id="usersTableBody"></tbody>
           </table>
         </div>
       </section>
     </main>
+  </div>
+
+  <div id="infoModal" class="info-modal hidden" role="dialog" aria-modal="true">
+    <div class="info-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e5e5;padding-bottom:10px;margin-bottom:12px;">
+        <h3 id="infoModalTitle" style="margin:0;font-size:16px;"></h3>
+        <button type="button" id="btnCloseInfoModal" class="btn btn-sm btn-outline">✕</button>
+      </div>
+      <div id="infoModalBody" style="font-size:13px;line-height:1.7;color:#1f2937;"></div>
+    </div>
   </div>
 
   <input type="file" id="imgbbFilePicker" accept="image/*" class="hidden" />
@@ -930,13 +992,53 @@
       return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
+    const BN_PHONETIC_MAP = {
+      'অ':'o','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','ঋ':'ri','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou',
+      'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou',
+      'ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng',
+      'চ':'ch','ছ':'chh','জ':'j','ঝ':'jh','ঞ':'n',
+      'ট':'t','ঠ':'th','ড':'d','ঢ':'dh','ণ':'n',
+      'ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n',
+      'প':'p','ফ':'ph','ব':'b','ভ':'bh','ম':'m',
+      'য':'j','র':'r','ল':'l','শ':'sh','ষ':'sh','স':'s','হ':'h',
+      'ড়':'r','ঢ়':'rh','য়':'y','ৎ':'t','ং':'ng','ঃ':'h','ঁ':'',
+      '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9',
+      '্':'','়':''
+    };
+
+    function transliterateBn(text) {
+      return Array.from(String(text || '')).map(ch => (ch in BN_PHONETIC_MAP ? BN_PHONETIC_MAP[ch] : ch)).join('');
+    }
+
     function slugify(text) {
-      const ascii = String(text || '').toLowerCase().trim()
-        .replace(/[^a-z0-9\s-]/g, '')
+      const ascii = transliterateBn(text).toLowerCase().trim()
+        .replace(/[^a-z0-9\s_-]/g, '')
         .replace(/\s+/g, '-')
         .replace(/-+/g, '-')
-        .replace(/^-|-$/g, '');
+        .replace(/^[_-]+|[_-]+$/g, '');
       return ascii || 'item-' + Date.now().toString(36);
+    }
+
+    function slugifyArticleAuto(text) {
+      const raw = String(text || '').trim();
+      const hasEnglish = /[a-zA-Z]/.test(raw);
+      const trans = transliterateBn(raw).toLowerCase().trim();
+      let cleaned = trans
+        .replace(/[^a-z0-9\s_-]/g, '')
+        .replace(/\s+/g, hasEnglish ? '_' : '_')
+        .replace(/_+/g, '_')
+        .replace(/^[_-]+|[_-]+$/g, '');
+      if (cleaned.length > 15) {
+        cleaned = cleaned.slice(0, 15).replace(/^[_-]+|[_-]+$/g, '');
+      }
+      return cleaned || ('n_' + Date.now().toString(36).slice(-8));
+    }
+
+    function normalizeManualSlug(text) {
+      return transliterateBn(text).toLowerCase().trim()
+        .replace(/\s+/g, '_')
+        .replace(/[^a-z0-9_-]/g, '')
+        .replace(/^[_-]+|[_-]+$/g, '');
     }
 
     function toast(msg) {
@@ -957,7 +1059,7 @@
           analytics: 'অ্যানালিটিক্স ও পাঠক তথ্য',
           news: 'সংবাদ ব্যবস্থাপনা',
           reporters: 'প্রতিবেদক তালিকা',
-          taxonomy: 'বিভাগ ও ক্যাটাগরি',
+          taxonomy: 'ডিপার্টমেন্ট ও ক্যাটাগরি',
           marquee: 'ব্রেকিং নিউজ টিকার',
           ads: 'বিজ্ঞাপন ব্যবস্থাপনা',
           homepage: 'হোমপেজ ও স্লাইডার',
@@ -966,21 +1068,22 @@
           users: 'ব্যবহারকারী ও রোল'
         },
         panelTitles: {
-          'tab-analytics': 'অ্যানালিটিক্স ও ভিজিটর প্রোফাইল তথ্য',
+          'tab-analytics': 'অ্যানালিটিক্স ও অতিথি ভিজিটর প্রোফাইল',
           'tab-news': 'সংবাদ সম্পাদনা ও প্রকাশ',
           'tab-reporters': 'প্রতিবেদক ও প্রতিনিধি ডিরেক্টরি',
-          'tab-taxonomy': 'বিভাগ, ক্যাটাগরি ও সাব-ক্যাটাগরি',
+          'tab-taxonomy': 'ডিপার্টমেন্ট, ক্যাটাগরি ও সাব-ক্যাটাগরি',
           'tab-marquee': 'ব্রেকিং নিউজ স্ক্রলিং টিকার',
           'tab-ads': 'বিজ্ঞাপন ব্যবস্থাপনা ও টার্গেটিং',
           'tab-homepage': 'হোমপেজ কাস্টমাইজেশন ও হিরো স্লাইডার',
           'tab-settings': 'সাইট ব্র্যান্ডিং, লোগো, ImgBB ও মেটা সেটিংস',
           'tab-social': 'সোশ্যাল মিডিয়া চ্যানেল',
-          'tab-users': 'ব্যবহারকারী ও অ্যাডমিন রোল কন্ট্রোল'
+          'tab-users': 'ব্যবহারকারী, আইপি ও রোল কন্ট্রোল'
         },
         buttons: {
-          btnPushStockAll: 'এক ক্লিকে সম্পূর্ণ স্টক বিভাগ ও ক্যাটাগরি পুশ করুন',
-          btnPushStockBdDivs: 'শুধু ৮টি বাংলাদেশ বিভাগ পুশ করুন',
-          btnPushStockCoreCats: 'মূল ক্যাটাগরি ও সাব-ক্যাটাগরি পুশ করুন',
+          btnPushStockAll: 'এক ক্লিকে সম্পূর্ণ ডিপার্টমেন্ট ও ক্যাটাগরি পুশ করুন',
+          btnPushStockBdDivs: 'শুধু ২১টি ডিপার্টমেন্ট পুশ করুন',
+          btnPushStockCoreCats: 'সব ডিপার্টমেন্টের ক্যাটাগরিগুলো পুশ করুন',
+          btnVerifySlug: 'যাচাই করুন',
           btnResetArticle: 'নতুন / রিসেট',
           btnResetReporter: 'রিসেট',
           btnResetAd: 'রিসেট',
@@ -992,7 +1095,7 @@
         submits: {
           articleForm: 'সংবাদ সংরক্ষণ / প্রকাশ করুন',
           reporterForm: 'প্রতিবেদক সংরক্ষণ করুন',
-          divForm: 'বিভাগ যোগ করুন',
+          divForm: 'ডিপার্টমেন্ট যোগ করুন',
           catForm: 'ক্যাটাগরি যোগ করুন',
           subForm: 'সাব-ক্যাটাগরি যোগ করুন',
           marqueeForm: 'টিকার আইটেম যোগ করুন',
@@ -1011,7 +1114,7 @@
           analytics: 'Analytics & IP Profiles',
           news: 'News Manager',
           reporters: 'Reporters Directory',
-          taxonomy: 'Divisions & Categories',
+          taxonomy: 'Departments & Categories',
           marquee: 'Marquee Ticker',
           ads: 'Ad Manager',
           homepage: 'Homepage & Hero',
@@ -1020,21 +1123,22 @@
           users: 'User & Role Control'
         },
         panelTitles: {
-          'tab-analytics': 'Analytics & Visitor Profile Insights',
+          'tab-analytics': 'Analytics & Guest IP Insights',
           'tab-news': 'News Editor & Publishing',
           'tab-reporters': 'Reporters & Correspondents Directory',
-          'tab-taxonomy': 'Divisions, Categories & Subcategories',
+          'tab-taxonomy': 'Departments, Categories & Subcategories',
           'tab-marquee': 'Breaking News Marquee Ticker',
           'tab-ads': 'Advertisement Management & Targeting',
           'tab-homepage': 'Homepage Customization & Hero Slider',
           'tab-settings': 'Site Branding, Logo & Meta Settings',
           'tab-social': 'Social Media Channels',
-          'tab-users': 'User & Role Control'
+          'tab-users': 'User, IP & Role Control'
         },
         buttons: {
           btnPushStockAll: 'Push Full Stock News Structure (BN)',
-          btnPushStockBdDivs: 'Push 8 BD Divisions Only',
-          btnPushStockCoreCats: 'Push Core News Categories & Subcategories',
+          btnPushStockBdDivs: 'Push 21 Departments Only',
+          btnPushStockCoreCats: 'Push Stock Categories Only',
+          btnVerifySlug: 'Verify Slug',
           btnResetArticle: 'New / Reset',
           btnResetReporter: 'Reset',
           btnResetAd: 'Reset',
@@ -1046,7 +1150,7 @@
         submits: {
           articleForm: 'Save Article',
           reporterForm: 'Save Reporter',
-          divForm: 'Add Division',
+          divForm: 'Add Department',
           catForm: 'Add Category',
           subForm: 'Add Subcategory',
           marqueeForm: 'Add Marquee Item',
@@ -1598,9 +1702,9 @@
       const publishedCount = state.articles.filter(a => a.status === 'published').length;
       document.getElementById('kpiGrid').innerHTML = [
         ['Published Stories', publishedCount],
-        ['Total Articles', state.articles.length],
-        ['Total Article Views', totalViews.toLocaleString()],
-        ['Tracked IP Profiles', state.visitors.length]
+        ['Total Views', totalViews.toLocaleString()],
+        ['Guest IP Profiles', state.visitors.length],
+        ['Registered Readers', state.users.length]
       ].map(([l, v]) => '<div class="card"><div class="kpi-label">' + esc(l) + '</div><div class="kpi-val">' + esc(v) + '</div></div>').join('');
 
       const catScores = {};
@@ -1677,13 +1781,80 @@
       subSel.innerHTML = '<option value="">None</option>' + filteredSubs.map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>').join('');
     }
 
+    let slugManuallyEdited = false;
+
+    function extractYtThumbnailForArticle(rawUrl) {
+      try {
+        const parsed = new URL((rawUrl || '').trim());
+        const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+        let vid = '';
+        if (host === 'youtu.be') vid = parsed.pathname.split('/').filter(Boolean)[0] || '';
+        else if (host.includes('youtube.com')) {
+          if (parsed.pathname === '/watch') vid = parsed.searchParams.get('v') || '';
+          else vid = parsed.pathname.split('/')[2] || '';
+        }
+        return /^[a-zA-Z0-9_-]{6,20}$/.test(vid) ? 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg' : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function syncArticleMediaTypeUI() {
+      const mt = document.getElementById('artMediaType').value;
+      const vidRow = document.getElementById('artVideoUrlRow');
+      const vidInput = document.getElementById('artVideoUrl');
+      const coverLbl = document.getElementById('artCoverLabel');
+      const isVid = mt === 'video' || mt === 'youtube';
+      vidRow.classList.toggle('hidden', !isVid);
+      vidInput.required = isVid;
+      coverLbl.textContent = isVid
+        ? (mt === 'youtube' ? 'Video Thumbnail URL (Optional for YouTube auto-thumb)' : 'Video Thumbnail / Poster Image URL *')
+        : 'Cover Image URL';
+    }
+
+    async function checkSlugAvailability(rawSlug, currentId) {
+      const statusEl = document.getElementById('slugVerifyStatus');
+      const normalized = normalizeManualSlug(rawSlug);
+      if (!normalized || !/^[a-zA-Z0-9_-]+$/.test(normalized)) {
+        statusEl.innerHTML = '<span style="color:#dc2626;font-weight:600;">✕ স্লাগে শুধুমাত্র ইংরেজি অক্ষর, সংখ্যা, _ বা - ব্যবহার করা যাবে</span>';
+        return { ok: false, slug: normalized };
+      }
+      const snap = await getDocs(query(collection(db, 'articles'), where('slug', '==', normalized), limit(5)));
+      const duplicate = snap.docs.some(d => d.id !== currentId);
+      if (duplicate) {
+        statusEl.innerHTML = '<span style="color:#dc2626;font-weight:600;">✕ এই স্লাগটি (' + esc(normalized) + ') ইতিমধ্যে ব্যবহৃত হয়েছে — অন্য স্লাগ দিন</span>';
+        return { ok: false, slug: normalized };
+      }
+      statusEl.innerHTML = '<span style="color:#16a34a;font-weight:600;">✓ স্লাগটি ব্যবহারযোগ্য (' + esc(normalized) + ')</span>';
+      return { ok: true, slug: normalized };
+    }
+
+    document.getElementById('artMediaType').onchange = syncArticleMediaTypeUI;
+    syncArticleMediaTypeUI();
+
     document.getElementById('artDivision').onchange = syncArticleCategoryOptions;
     document.getElementById('artCategory').onchange = syncArticleSubcategoryOptions;
+    document.getElementById('artSlug').oninput = () => {
+      slugManuallyEdited = true;
+      document.getElementById('slugVerifyStatus').innerHTML = '';
+    };
     document.getElementById('artTitle').oninput = (e) => {
-      if (!document.getElementById('artId').value) {
-        document.getElementById('artSlug').value = slugify(e.target.value);
+      if (!document.getElementById('artId').value && !slugManuallyEdited) {
+        document.getElementById('artSlug').value = slugifyArticleAuto(e.target.value);
+        document.getElementById('slugVerifyStatus').innerHTML = '';
       }
     };
+    document.getElementById('btnVerifySlug').onclick = async () => {
+      const id = document.getElementById('artId').value;
+      const slugInput = document.getElementById('artSlug');
+      if (!slugInput.value.trim()) {
+        slugInput.value = slugifyArticleAuto(document.getElementById('artTitle').value);
+      } else {
+        slugInput.value = normalizeManualSlug(slugInput.value);
+      }
+      await checkSlugAvailability(slugInput.value, id);
+    };
+
     document.getElementById('divName').oninput = (e) => { document.getElementById('divSlug').value = slugify(e.target.value); };
     document.getElementById('catName').oninput = (e) => { document.getElementById('catSlug').value = slugify(e.target.value); };
     document.getElementById('subName').oninput = (e) => { document.getElementById('subSlug').value = slugify(e.target.value); };
@@ -1693,7 +1864,16 @@
       e.preventDefault();
       const id = document.getElementById('artId').value;
       const title = document.getElementById('artTitle').value.trim();
-      const slug = slugify(document.getElementById('artSlug').value || title);
+      const rawSlugInput = document.getElementById('artSlug').value.trim();
+      const candidateSlug = rawSlugInput ? normalizeManualSlug(rawSlugInput) : slugifyArticleAuto(title);
+      document.getElementById('artSlug').value = candidateSlug;
+
+      const slugCheck = await checkSlugAvailability(candidateSlug, id);
+      if (!slugCheck.ok) {
+        toast('এই স্লাগটি ইতিমধ্যে আছে বা সঠিক নয় — যাচাই করুন');
+        return;
+      }
+
       const divId = document.getElementById('artDivision').value;
       const catId = document.getElementById('artCategory').value;
       const subId = document.getElementById('artSubcategory').value;
@@ -1702,21 +1882,42 @@
       const subObj = state.subcategories.find(s => s.id === subId);
       const content = getArticleHtmlValue();
       if (!content) {
-        alert('Please enter article content.');
+        toast('Please enter article content.');
         return;
       }
-      const plainText = content.replace(/<[^>]+>/g, ' ').trim();
+
+      const mediaType = document.getElementById('artMediaType').value || 'image';
+      const videoUrl = document.getElementById('artVideoUrl').value.trim().slice(0, 1000);
+      if ((mediaType === 'video' || mediaType === 'youtube') && !videoUrl) {
+        toast('ভিডিও নিউজের জন্য ভিডিও বা ইউটিউব লিংক দিন');
+        return;
+      }
+
+      let coverImageUrl = document.getElementById('artCover').value.trim().slice(0, 1000);
+      if (mediaType === 'youtube' && !coverImageUrl) {
+        coverImageUrl = extractYtThumbnailForArticle(videoUrl);
+      }
+
+      const plainText = content.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
       const wordCount = plainText.split(/\s+/).filter(Boolean).length;
       const readTimeMinutes = Math.max(1, Math.min(120, Math.ceil(wordCount / 180)));
       const tags = document.getElementById('artTags').value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 10);
+      const excerpt = document.getElementById('artExcerpt').value.trim().slice(0, 500);
+
+      // Auto-generated SEO Meta fields (no manual meta fields needed)
+      const metaTitle = title.slice(0, 160);
+      const metaDescription = (excerpt || plainText).slice(0, 320);
+      const metaImageUrl = coverImageUrl;
 
       const existing = id ? state.articles.find(a => a.id === id) : null;
       const payload = {
         title: title.slice(0, 220),
-        slug: slug.slice(0, 240),
-        excerpt: document.getElementById('artExcerpt').value.trim().slice(0, 500),
+        slug: slugCheck.slug.slice(0, 240),
+        excerpt,
         content: content.slice(0, 120000),
-        coverImageUrl: document.getElementById('artCover').value.trim().slice(0, 1000),
+        coverImageUrl,
+        mediaType,
+        videoUrl,
         divisionId: divId,
         divisionName: divObj ? divObj.name : '',
         categoryId: catId,
@@ -1734,9 +1935,9 @@
         views: existing ? (existing.views || 0) : 0,
         readTimeMinutes,
         tags,
-        metaTitle: document.getElementById('artMetaTitle').value.trim().slice(0, 160),
-        metaDescription: document.getElementById('artMetaDesc').value.trim().slice(0, 320),
-        metaImageUrl: document.getElementById('artMetaImage').value.trim().slice(0, 1000),
+        metaTitle,
+        metaDescription,
+        metaImageUrl,
         publishedAt: existing?.publishedAt || serverTimestamp(),
         updatedAt: serverTimestamp()
       };
@@ -1750,6 +1951,9 @@
       }
       document.getElementById('articleForm').reset();
       document.getElementById('artId').value = '';
+      document.getElementById('slugVerifyStatus').innerHTML = '';
+      slugManuallyEdited = false;
+      syncArticleMediaTypeUI();
       setArticleHtmlValue('');
       await loadAllData();
     };
@@ -1757,6 +1961,9 @@
     document.getElementById('btnResetArticle').onclick = () => {
       document.getElementById('articleForm').reset();
       document.getElementById('artId').value = '';
+      document.getElementById('slugVerifyStatus').innerHTML = '';
+      slugManuallyEdited = false;
+      syncArticleMediaTypeUI();
       setArticleHtmlValue('');
     };
 
@@ -1864,6 +2071,8 @@
           document.getElementById('artId').value = a.id;
           document.getElementById('artTitle').value = a.title;
           document.getElementById('artSlug').value = a.slug;
+          slugManuallyEdited = true;
+          document.getElementById('slugVerifyStatus').innerHTML = '';
           document.getElementById('artDivision').value = a.divisionId || '';
           syncArticleCategoryOptions();
           document.getElementById('artCategory').value = a.categoryId || '';
@@ -1874,12 +2083,12 @@
           document.getElementById('artAuthorDesignation').value = a.authorDesignation || '';
           document.getElementById('artAuthorAddress').value = a.authorAddress || '';
           document.getElementById('artAuthorPhoto').value = a.authorPhotoUrl || '';
+          document.getElementById('artMediaType').value = a.mediaType || 'image';
+          document.getElementById('artVideoUrl').value = a.videoUrl || '';
+          syncArticleMediaTypeUI();
           document.getElementById('artCover').value = a.coverImageUrl || '';
           document.getElementById('artExcerpt').value = a.excerpt || '';
           setArticleHtmlValue(a.content || '');
-          document.getElementById('artMetaTitle').value = a.metaTitle || '';
-          document.getElementById('artMetaDesc').value = a.metaDescription || '';
-          document.getElementById('artMetaImage').value = a.metaImageUrl || '';
           document.getElementById('artTags').value = (a.tags || []).join(', ');
           document.getElementById('artFeatured').checked = Boolean(a.isFeatured);
           document.getElementById('artBreaking').checked = Boolean(a.isBreaking);
@@ -1965,41 +2174,83 @@
       });
     }
 
-    // Stock Taxonomy Push Presets
+    // Stock Taxonomy Push Presets (21 Departments + 40 Categories)
     const STOCK_DIVISIONS = [
-      { id: 'rajshahi', name: 'রাজশাহী বিভাগ', slug: 'rajshahi', order: 1 },
-      { id: 'dhaka', name: 'ঢাকা বিভাগ', slug: 'dhaka', order: 2 },
-      { id: 'chattogram', name: 'চট্টগ্রাম বিভাগ', slug: 'chattogram', order: 3 },
-      { id: 'khulna', name: 'খুলনা বিভাগ', slug: 'khulna', order: 4 },
-      { id: 'sylhet', name: 'সিলেট বিভাগ', slug: 'sylhet', order: 5 },
-      { id: 'rangpur', name: 'রংপুর বিভাগ', slug: 'rangpur', order: 6 },
-      { id: 'barishal', name: 'বরিশাল বিভাগ', slug: 'barishal', order: 7 },
-      { id: 'mymensingh', name: 'ময়মনসিংহ বিভাগ', slug: 'mymensingh', order: 8 }
+      { id: 'national', name: 'জাতীয়', slug: 'national', order: 1 },
+      { id: 'politics', name: 'রাজনীতি', slug: 'politics', order: 2 },
+      { id: 'international', name: 'আন্তর্জাতিক', slug: 'international', order: 3 },
+      { id: 'economy', name: 'অর্থনীতি', slug: 'economy', order: 4 },
+      { id: 'sports', name: 'খেলা', slug: 'sports', order: 5 },
+      { id: 'entertainment', name: 'বিনোদন', slug: 'entertainment', order: 6 },
+      { id: 'countrywide', name: 'সারাদেশ', slug: 'countrywide', order: 7 },
+      { id: 'law-crime', name: 'আইন ও অপরাধ', slug: 'law-crime', order: 8 },
+      { id: 'opinion', name: 'মতামত', slug: 'opinion', order: 9 },
+      { id: 'health', name: 'স্বাস্থ্য', slug: 'health', order: 10 },
+      { id: 'art-literature', name: 'শিল্প-সাহিত্য', slug: 'art-literature', order: 11 },
+      { id: 'education', name: 'শিক্ষা', slug: 'education', order: 12 },
+      { id: 'religion', name: 'ধর্ম', slug: 'religion', order: 13 },
+      { id: 'feature', name: 'ফিচার', slug: 'feature', order: 14 },
+      { id: 'lifestyle', name: 'লাইফস্টাইল', slug: 'lifestyle', order: 15 },
+      { id: 'jobs', name: 'চাকরি', slug: 'jobs', order: 16 },
+      { id: 'weather', name: 'আবহাওয়া', slug: 'weather', order: 17 },
+      { id: 'humanitarian', name: 'মানবিক আবেদন', slug: 'humanitarian', order: 18 },
+      { id: 'science-tech', name: 'বিজ্ঞান ও প্রযুক্তি', slug: 'science-tech', order: 19 },
+      { id: 'special', name: 'স্পেশাল', slug: 'special', order: 20 },
+      { id: 'others', name: 'অন্যান্য', slug: 'others', order: 21 }
     ];
 
     const STOCK_CATEGORIES = [
-      { id: 'national', name: 'বাংলাদেশ', slug: 'national', divisionId: 'dhaka', order: 1 },
-      { id: 'politics', name: 'রাজনীতি', slug: 'politics', divisionId: 'dhaka', order: 2 },
-      { id: 'lalpur-natore', name: 'লালপুর ও নাটোর', slug: 'lalpur-natore', divisionId: 'rajshahi', order: 3 },
-      { id: 'crime', name: 'অপরাধ ও আইন', slug: 'crime', divisionId: 'dhaka', order: 4 },
-      { id: 'international', name: 'আন্তর্জাতিক', slug: 'international', divisionId: 'dhaka', order: 5 },
-      { id: 'economy', name: 'অর্থনীতি ও বাণিজ্য', slug: 'economy', divisionId: 'dhaka', order: 6 },
-      { id: 'sports', name: 'খেলাধুলা', slug: 'sports', divisionId: 'dhaka', order: 7 },
-      { id: 'tech', name: 'প্রযুক্তি', slug: 'tech', divisionId: 'dhaka', order: 8 },
-      { id: 'education', name: 'শিক্ষা ও ক্যাম্পাস', slug: 'education', divisionId: 'rajshahi', order: 9 },
-      { id: 'health', name: 'স্বাস্থ্য ও জীবনযাপন', slug: 'health', divisionId: 'dhaka', order: 10 },
-      { id: 'entertainment', name: 'বিনোদন ও সংস্কৃতি', slug: 'entertainment', divisionId: 'dhaka', order: 11 }
+      // রাজনীতি (politics)
+      { id: 'awami-league', name: 'আওয়ামী লীগ', slug: 'awami-league', divisionId: 'politics', order: 1 },
+      { id: 'bnp', name: 'বিএনপি', slug: 'bnp', divisionId: 'politics', order: 2 },
+      { id: 'jamaat', name: 'জামায়াত', slug: 'jamaat', divisionId: 'politics', order: 3 },
+      { id: 'politics-others', name: 'অন্যান্য', slug: 'politics-others', divisionId: 'politics', order: 4 },
+      // আন্তর্জাতিক (international)
+      { id: 'asia', name: 'এশিয়া', slug: 'asia', divisionId: 'international', order: 1 },
+      { id: 'australia', name: 'অস্ট্রেলিয়া', slug: 'australia', divisionId: 'international', order: 2 },
+      { id: 'middle-east', name: 'মধ্যপ্রাচ্য', slug: 'middle-east', divisionId: 'international', order: 3 },
+      { id: 'europe', name: 'ইউরোপ', slug: 'europe', divisionId: 'international', order: 4 },
+      { id: 'america', name: 'আমেরিকা', slug: 'america', divisionId: 'international', order: 5 },
+      { id: 'africa', name: 'আফ্রিকা', slug: 'africa', divisionId: 'international', order: 6 },
+      // অর্থনীতি (economy)
+      { id: 'corporate', name: 'কর্পোরেট', slug: 'corporate', divisionId: 'economy', order: 1 },
+      // খেলা (sports)
+      { id: 'cricket', name: 'ক্রিকেট', slug: 'cricket', divisionId: 'sports', order: 1 },
+      { id: 'football', name: 'ফুটবল', slug: 'football', divisionId: 'sports', order: 2 },
+      { id: 'sports-others', name: 'অন্যান্য', slug: 'sports-others', divisionId: 'sports', order: 3 },
+      { id: 'world-cup', name: 'বিশ্বকাপ', slug: 'world-cup', divisionId: 'sports', order: 4 },
+      // বিনোদন (entertainment)
+      { id: 'cinema-tv', name: 'সিনেমা ও টিভি', slug: 'cinema-tv', divisionId: 'entertainment', order: 1 },
+      { id: 'hollywood', name: 'হলিউড', slug: 'hollywood', divisionId: 'entertainment', order: 2 },
+      { id: 'bollywood', name: 'বলিউড', slug: 'bollywood', divisionId: 'entertainment', order: 3 },
+      { id: 'dhallywood', name: 'ঢালিউড', slug: 'dhallywood', divisionId: 'entertainment', order: 4 },
+      { id: 'tollywood', name: 'টালিউড', slug: 'tollywood', divisionId: 'entertainment', order: 5 },
+      { id: 'drama', name: 'নাটক', slug: 'drama', divisionId: 'entertainment', order: 6 },
+      { id: 'television', name: 'টেলিভিশন', slug: 'television', divisionId: 'entertainment', order: 7 },
+      // সারাদেশ (countrywide)
+      { id: 'dhaka', name: 'ঢাকা', slug: 'dhaka', divisionId: 'countrywide', order: 1 },
+      { id: 'chattogram', name: 'চট্টগ্রাম', slug: 'chattogram', divisionId: 'countrywide', order: 2 },
+      { id: 'khulna', name: 'খুলনা', slug: 'khulna', divisionId: 'countrywide', order: 3 },
+      { id: 'rajshahi', name: 'রাজশাহী', slug: 'rajshahi', divisionId: 'countrywide', order: 4 },
+      { id: 'sylhet', name: 'সিলেট', slug: 'sylhet', divisionId: 'countrywide', order: 5 },
+      { id: 'barishal', name: 'বরিশাল', slug: 'barishal', divisionId: 'countrywide', order: 6 },
+      { id: 'rangpur', name: 'রংপুর', slug: 'rangpur', divisionId: 'countrywide', order: 7 },
+      { id: 'mymensingh', name: 'ময়মনসিংহ', slug: 'mymensingh', divisionId: 'countrywide', order: 8 },
+      // শিক্ষা (education)
+      { id: 'admission', name: 'ভর্তি', slug: 'admission', divisionId: 'education', order: 1 },
+      { id: 'exam', name: 'পরীক্ষা', slug: 'exam', divisionId: 'education', order: 2 },
+      { id: 'higher-education', name: 'উচ্চশিক্ষা', slug: 'higher-education', divisionId: 'education', order: 3 },
+      { id: 'classroom', name: 'ক্লাসরুম', slug: 'classroom', divisionId: 'education', order: 4 },
+      { id: 'campus', name: 'ক্যাম্পাস', slug: 'campus', divisionId: 'education', order: 5 },
+      // অন্যান্য (others)
+      { id: 'open-window', name: 'খোলা জানালা', slug: 'open-window', divisionId: 'others', order: 1 },
+      { id: 'expatriate', name: 'প্রবাস', slug: 'expatriate', divisionId: 'others', order: 2 },
+      { id: 'interview', name: 'সাক্ষাৎকার', slug: 'interview', divisionId: 'others', order: 3 },
+      { id: 'regional-news', name: 'আঞ্চলিক সংবাদ', slug: 'regional-news', divisionId: 'others', order: 4 },
+      { id: 'press-release', name: 'প্রেস রিলিজ', slug: 'press-release', divisionId: 'others', order: 5 }
     ];
 
-    const STOCK_SUBCATEGORIES = [
-      { id: 'lalpur-upazila', name: 'লালপুর সংবাদ', slug: 'lalpur-upazila', categoryId: 'lalpur-natore', divisionId: 'rajshahi', order: 1 },
-      { id: 'natore-district', name: 'নাটোর জেলা', slug: 'natore-district', categoryId: 'lalpur-natore', divisionId: 'rajshahi', order: 2 },
-      { id: 'cricket', name: 'ক্রিকেট', slug: 'cricket', categoryId: 'sports', divisionId: 'dhaka', order: 1 },
-      { id: 'football', name: 'ফুটবল', slug: 'football', categoryId: 'sports', divisionId: 'dhaka', order: 2 },
-      { id: 'court-law', name: 'আদালত ও বিচার', slug: 'court-law', categoryId: 'crime', divisionId: 'dhaka', order: 1 },
-      { id: 'capital', name: 'রাজধানী', slug: 'capital', categoryId: 'national', divisionId: 'dhaka', order: 1 },
-      { id: 'jobs-campus', name: 'চাকরি-বাকরি', slug: 'jobs-campus', categoryId: 'education', divisionId: 'rajshahi', order: 1 }
-    ];
+    const STOCK_SUBCATEGORIES = [];
 
     async function pushStockItems(includeDivs, includeCats) {
       try {
@@ -2119,6 +2370,82 @@
       });
     }
 
+    // Info Help Modal Content (Bengali explanations for Ad Manager options)
+    const INFO_HELP = {
+      'ad-placement': {
+        title: 'বিজ্ঞাপনের অবস্থান (Placement Slot) নির্দেশিকা',
+        html: '<ul style="padding-left:18px;margin:0;display:grid;gap:8px;">' +
+          '<li><strong>Below Homepage Marquee (hero-below):</strong> হোমপেজের মার্কিউ টিকারের ঠিক নিচে মাঝখানে ছোট (১/৩ অংশ) বক্স আকারে দেখাবে।</li>' +
+          '<li><strong>Random Inside News Card Grid (grid-inline):</strong> হোমপেজ ও ডিপার্টমেন্ট/ক্যাটাগরি পেজের নিউজ কার্ডগুলোর মাঝখানে র‍্যান্ডমলি কার্ড হিসেবে দেখাবে।</li>' +
+          '<li><strong>Article Top / Inline / Bottom:</strong> সংবাদ পড়ার পেজের শিরোনাম/ছবির কাছে, বর্ণনার মাঝখানে বা নিচে মাঝখানে ছোট (১/৩ অংশ) আকারে দেখাবে।</li>' +
+          '<li><strong>Related News Inline:</strong> সংবাদের নিচে "আরও খবর" তালিকার ভেতরে দেখাবে।</li>' +
+          '<li><strong>Full-Screen Interstitial:</strong> সাইট বা নিউজ খোলার সময় সম্পূর্ণ স্ক্রিন জুড়ে পপআপ হিসেবে দেখাবে এবং ওপর-নিচের ফাঁকা অংশ ব্লারি হবে।</li>' +
+          '<li><strong>Above Footer:</strong> ফুটারের ঠিক ওপরে পুরো প্রস্থে দেখাবে।</li>' +
+          '</ul>'
+      },
+      'ad-format': {
+        title: 'বিজ্ঞাপনের ধরন (Ad Format) নির্দেশিকা',
+        html: '<ul style="padding-left:18px;margin:0;display:grid;gap:8px;">' +
+          '<li><strong>Image / GIF / SVG:</strong> ছবির লিংক দিন অথবা ImgBB বাটন দিয়ে আপলোড করুন।</li>' +
+          '<li><strong>Video File (MP4 / WebM):</strong> সরাসরি ভিডিও ফাইলের URL দিন (সব ভিডিও বিজ্ঞাপন শব্দহীন/মিউটেড চলবে)।</li>' +
+          '<li><strong>YouTube Video Ad:</strong> ইউটিউব ভিডিও বা শর্টসের লিংক দিন।</li>' +
+          '<li><strong>Custom HTML / Embed:</strong> সরাসরি অ্যাড নেটওয়ার্ক বা কাস্টম HTML কোড বসান।</li>' +
+          '</ul>'
+      },
+      'ad-targeting': {
+        title: 'টার্গেটিং মোড (Targeting Mode) নির্দেশিকা',
+        html: '<ul style="padding-left:18px;margin:0;display:grid;gap:8px;">' +
+          '<li><strong>Show Everywhere:</strong> সাইটের সব পেজ ও সব ক্যাটাগরিতে বিজ্ঞাপনটি চলবে।</li>' +
+          '<li><strong>Show ONLY on Selected:</strong> শুধুমাত্র আপনি যে পেজ বা ক্যাটাগরি টিক দেবেন সেখানেই দেখাবে।</li>' +
+          '<li><strong>Exclude Selected:</strong> নির্বাচিত পেজ বা ক্যাটাগরি বাদ দিয়ে বাকি সব জায়গায় দেখাবে।</li>' +
+          '<li><strong>Random Rotation:</strong> একাধিক বিজ্ঞাপনের মধ্য থেকে র‍্যান্ডমলি পরিবর্তিত হয়ে প্রদর্শিত হবে।</li>' +
+          '</ul>'
+      }
+    };
+
+    const infoModalEl = document.getElementById('infoModal');
+    document.querySelectorAll('[data-info]').forEach(btn => {
+      btn.onclick = (e) => {
+        e.preventDefault();
+        const entry = INFO_HELP[btn.dataset.info];
+        if (!entry) return;
+        document.getElementById('infoModalTitle').textContent = entry.title;
+        document.getElementById('infoModalBody').innerHTML = entry.html;
+        infoModalEl.classList.remove('hidden');
+      };
+    });
+    document.getElementById('btnCloseInfoModal').onclick = () => infoModalEl.classList.add('hidden');
+    infoModalEl.onclick = (e) => { if (e.target === infoModalEl) infoModalEl.classList.add('hidden'); };
+
+    function syncAdFormVisibility() {
+      const fmt = document.getElementById('adFormat').value;
+      const plc = document.getElementById('adPlacement').value;
+      const tgt = document.getElementById('adTargetMode').value;
+
+      const isEmbed = fmt === 'embed';
+      const isUploadable = fmt === 'image' || fmt === 'gif' || fmt === 'svg';
+      const isInterstitial = plc === 'interstitial';
+      const needsTargets = tgt === 'specific' || tgt === 'exclude';
+
+      document.getElementById('adEmbedRow').classList.toggle('hidden', !isEmbed);
+      document.getElementById('adMediaRow').classList.toggle('hidden', isEmbed);
+      document.getElementById('adClickUrlRow').classList.toggle('hidden', isEmbed);
+      document.getElementById('adMediaUploadBtn').classList.toggle('hidden', !isUploadable);
+      document.getElementById('adDurationWrap').classList.toggle('hidden', !isInterstitial);
+      document.getElementById('adTargetPagesRow').classList.toggle('hidden', !needsTargets);
+      document.getElementById('adTargetCatsRow').classList.toggle('hidden', !needsTargets);
+
+      const mediaLabel = document.getElementById('adMediaLabel');
+      if (fmt === 'youtube') mediaLabel.textContent = 'YouTube Video URL *';
+      else if (fmt === 'video') mediaLabel.textContent = 'Video File URL (MP4 / WebM) *';
+      else mediaLabel.textContent = 'Image / GIF / SVG URL *';
+    }
+
+    document.getElementById('adFormat').onchange = syncAdFormVisibility;
+    document.getElementById('adPlacement').onchange = syncAdFormVisibility;
+    document.getElementById('adTargetMode').onchange = syncAdFormVisibility;
+    syncAdFormVisibility();
+
     // Ads Management
     document.getElementById('adForm').onsubmit = async (e) => {
       e.preventDefault();
@@ -2152,12 +2479,14 @@
       }
       document.getElementById('adForm').reset();
       document.getElementById('adId').value = '';
+      syncAdFormVisibility();
       await loadAllData();
     };
 
     document.getElementById('btnResetAd').onclick = () => {
       document.getElementById('adForm').reset();
       document.getElementById('adId').value = '';
+      syncAdFormVisibility();
     };
 
     function renderAds() {
@@ -2196,6 +2525,7 @@
           document.getElementById('adPriority').value = ad.priority ?? 10;
           document.querySelectorAll('.ad-page-chk').forEach(c => { c.checked = (ad.targetPages || []).includes(c.value); });
           document.querySelectorAll('.ad-cat-chk').forEach(c => { c.checked = (ad.targetCategoryIds || []).includes(c.value); });
+          syncAdFormVisibility();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         };
       });
@@ -2446,12 +2776,16 @@
         };
       });
 
-      document.getElementById('usersTableBody').innerHTML = state.users.map(u =>
-        '<tr><td>' + esc(u.displayName) + '</td><td>' + esc(u.email) + '</td><td>' + esc(u.role) + '</td><td>' +
-        (u.isBanned ? '<span style="color:#dc2626;">Banned</span>' : 'Active') + '</td><td>' +
-        '<button class="btn btn-sm btn-outline" data-ban-uid="' + esc(u.uid) + '" data-banned="' + (u.isBanned ? '1':'0') + '">' + (u.isBanned ? 'Unban' : 'Ban') + '</button>' +
-        '</td></tr>'
-      ).join('') || '<tr><td colspan="5">No registered users yet.</td></tr>';
+      document.getElementById('usersTableBody').innerHTML = state.users.map(u => {
+        const deviceInfo = [u.deviceType, u.browser].filter(Boolean).join(' / ') || '-';
+        return '<tr><td>' + esc(u.displayName || '-') + '</td><td>' + esc(u.email || '-') + '</td>' +
+          '<td style="font-family:monospace;">' + esc(u.ipMasked || '-') + '</td>' +
+          '<td>' + esc(deviceInfo) + '</td>' +
+          '<td>' + esc(u.role || 'reader') + '</td><td>' +
+          (u.isBanned ? '<span style="color:#dc2626;">Banned</span>' : 'Active') + '</td><td>' +
+          '<button class="btn btn-sm btn-outline" data-ban-uid="' + esc(u.uid) + '" data-banned="' + (u.isBanned ? '1':'0') + '">' + (u.isBanned ? 'Unban' : 'Ban') + '</button>' +
+          '</td></tr>';
+      }).join('') || '<tr><td colspan="7">No registered readers yet.</td></tr>';
 
       document.querySelectorAll('[data-ban-uid]').forEach(b => {
         b.onclick = async () => {
