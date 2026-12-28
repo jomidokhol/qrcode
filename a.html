@@ -295,6 +295,7 @@
       <section id="tab-analytics" class="tab-panel">
         <h2>Analytics &amp; Visitor Profile Insights</h2>
         <div class="grid-4" id="kpiGrid"></div>
+        <div id="botAlertBanner" style="margin-bottom:20px;"></div>
         <div class="grid-2">
           <div class="card">
             <h3 style="font-size:15px;margin-bottom:12px;">Reader Interest by Category</h3>
@@ -460,7 +461,10 @@
                 <input type="checkbox" id="artFeatured" /> Featured Lead
               </label>
               <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
-                <input type="checkbox" id="artBreaking" /> Breaking Badge
+                <input type="checkbox" id="artBreaking" /> ব্রেকিং নিউজ ব্যাজ (Breaking News)
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
+                <input type="checkbox" id="artTrending" /> ট্রেন্ডিং ব্যাজ (Trending)
               </label>
               <div style="display:inline-flex;align-items:center;gap:8px;">
                 <span>Status:</span>
@@ -718,23 +722,12 @@
 
       <!-- HOMEPAGE LAYOUT TAB -->
       <section id="tab-homepage" class="tab-panel hidden">
-        <h2>Homepage Customization &amp; Hero Slider</h2>
+        <h2>Homepage Customization</h2>
         <div class="card">
           <form id="homepageForm">
-            <h3 style="font-size:14px;margin-bottom:8px;">Auto-Sized Looping Hero Slider Images</h3>
-            <p style="font-size:12px;color:#525252;margin-top:0;">Slider height adapts automatically to each image's original aspect ratio. If empty, featured articles appear automatically.</p>
-            <div class="grid-2" style="margin-bottom:10px;">
-              <div class="url-upload-row">
-                <input type="url" id="heroSlideImg" placeholder="Slide Image URL (https://...)" />
-                <button type="button" class="btn btn-sm btn-outline imgbb-upload-btn" data-upload-target="heroSlideImg">Upload ImgBB</button>
-              </div>
-              <input type="text" id="heroSlideCap" placeholder="Optional Headline / Caption" />
-            </div>
-            <div style="display:flex;gap:10px;margin-bottom:10px;">
-              <input type="text" id="heroSlideLink" placeholder="Optional Link (/news/slug or https://...)" style="flex:1;" />
-              <button type="button" id="btnAddHeroSlide" class="btn btn-sm btn-outline">Add Hero Slide</button>
-            </div>
-            <div id="heroSlidesList" style="margin-bottom:20px;"></div>
+            <p style="font-size:12px;color:#525252;margin:0 0 14px;padding:10px 12px;background:#fafafa;border:1px solid #e5e5e5;">
+              Hero slider automatically loops the latest published stories in real time. Manual hero image uploads have been disabled.
+            </p>
 
             <div class="grid-2">
               <div class="form-row">
@@ -762,6 +755,23 @@
               <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowMarquee" /> Show Breaking Marquee</label>
               <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowPersonalized" /> Reorder Homepage Sections by Visitor Reading Affinity</label>
               <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="hpShowExportNotice" /> Show Temporary Admin Export Link in Footer</label>
+            </div>
+
+            <h3 style="font-size:14px;margin:18px 0 10px;">Live TV / সরাসরি সম্প্রচার (YouTube Live)</h3>
+            <div style="padding:12px;border:1px solid #e5e5e5;background:#fafafa;margin-bottom:14px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;font-weight:600;">
+                <input type="checkbox" id="hpLiveEnabled" /> লাইভ / LIVE TV পেজ ও হেডারের লাল ডট বাটন চালু করুন
+              </label>
+              <div class="grid-2">
+                <div class="form-row">
+                  <label>লাইভ পেজ শিরোনাম (Live Title)</label>
+                  <input type="text" id="hpLiveTitle" maxlength="100" placeholder="লাইভ / লালপুর লাইভ টিভি" />
+                </div>
+                <div class="form-row">
+                  <label>YouTube Live Stream URL</label>
+                  <input type="url" id="hpLiveYoutubeUrl" maxlength="1000" placeholder="https://www.youtube.com/watch?v=... or https://youtube.com/live/..." />
+                </div>
+              </div>
             </div>
 
             <h3 style="font-size:14px;margin:18px 0 10px;">Custom Category Sections Order</h3>
@@ -973,7 +983,10 @@
         showAdminExportNotice: true,
         homepageSections: [],
         socialLinks: [],
-        heroSlides: []
+        heroSlides: [],
+        liveStreamEnabled: false,
+        liveStreamTitle: '',
+        liveStreamYoutubeUrl: ''
       },
       divisions: [],
       categories: [],
@@ -983,6 +996,7 @@
       reporters: [],
       ads: [],
       visitors: [],
+      subscribers: [],
       users: [],
       admins: [],
       invites: []
@@ -1062,7 +1076,7 @@
           taxonomy: 'ডিপার্টমেন্ট ও ক্যাটাগরি',
           marquee: 'ব্রেকিং নিউজ টিকার',
           ads: 'বিজ্ঞাপন ব্যবস্থাপনা',
-          homepage: 'হোমপেজ ও স্লাইডার',
+          homepage: 'হোমপেজ লেআউট',
           settings: 'সাইট, লোগো ও এসইও',
           social: 'সোশ্যাল মিডিয়া',
           users: 'ব্যবহারকারী ও রোল'
@@ -1074,7 +1088,7 @@
           'tab-taxonomy': 'ডিপার্টমেন্ট, ক্যাটাগরি ও সাব-ক্যাটাগরি',
           'tab-marquee': 'ব্রেকিং নিউজ স্ক্রলিং টিকার',
           'tab-ads': 'বিজ্ঞাপন ব্যবস্থাপনা ও টার্গেটিং',
-          'tab-homepage': 'হোমপেজ কাস্টমাইজেশন ও হিরো স্লাইডার',
+          'tab-homepage': 'হোমপেজ কাস্টমাইজেশন ও লেআউট',
           'tab-settings': 'সাইট ব্র্যান্ডিং, লোগো, ImgBB ও মেটা সেটিংস',
           'tab-social': 'সোশ্যাল মিডিয়া চ্যানেল',
           'tab-users': 'ব্যবহারকারী, আইপি ও রোল কন্ট্রোল'
@@ -1087,7 +1101,6 @@
           btnResetArticle: 'নতুন / রিসেট',
           btnResetReporter: 'রিসেট',
           btnResetAd: 'রিসেট',
-          btnAddHeroSlide: 'হিরো স্লাইড যোগ করুন',
           btnAddHpSection: 'হোমপেজ সেকশন যোগ করুন',
           btnRteImage: '+ ছবির লিংক',
           btnRteUploadImage: '+ ছবি আপলোড'
@@ -1117,7 +1130,7 @@
           taxonomy: 'Departments & Categories',
           marquee: 'Marquee Ticker',
           ads: 'Ad Manager',
-          homepage: 'Homepage & Hero',
+          homepage: 'Homepage Layout',
           settings: 'Site, Logo & SEO',
           social: 'Social Media',
           users: 'User & Role Control'
@@ -1129,7 +1142,7 @@
           'tab-taxonomy': 'Departments, Categories & Subcategories',
           'tab-marquee': 'Breaking News Marquee Ticker',
           'tab-ads': 'Advertisement Management & Targeting',
-          'tab-homepage': 'Homepage Customization & Hero Slider',
+          'tab-homepage': 'Homepage Customization & Layout',
           'tab-settings': 'Site Branding, Logo & Meta Settings',
           'tab-social': 'Social Media Channels',
           'tab-users': 'User, IP & Role Control'
@@ -1142,7 +1155,6 @@
           btnResetArticle: 'New / Reset',
           btnResetReporter: 'Reset',
           btnResetAd: 'Reset',
-          btnAddHeroSlide: 'Add Hero Slide',
           btnAddHpSection: 'Add Homepage Section',
           btnRteImage: '+ Image URL',
           btnRteUploadImage: '+ Upload Photo'
@@ -1645,7 +1657,7 @@
     });
 
     async function loadAllData() {
-      const [setSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, adSnap, visSnap, usrSnap, admSnap, invSnap] = await Promise.all([
+      const [setSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, adSnap, visSnap, notifSnap, usrSnap, admSnap, invSnap] = await Promise.all([
         getDoc(doc(db, 'settings', 'site')),
         getDoc(doc(db, 'meta', 'admin_integrations')).catch(() => null),
         getDocs(query(collection(db, 'divisions'), limit(50))),
@@ -1656,6 +1668,7 @@
         getDocs(query(collection(db, 'reporters'), limit(100))),
         getDocs(query(collection(db, 'ads'), limit(60))),
         getDocs(query(collection(db, 'visitor_profiles'), limit(150))),
+        getDocs(query(collection(db, 'notification_subscribers'), limit(2000))).catch(() => ({ docs: [] })),
         getDocs(query(collection(db, 'users'), limit(100))),
         getDocs(query(collection(db, 'admins'), limit(50))),
         getDocs(query(collection(db, 'admin_invites'), limit(50))),
@@ -1677,6 +1690,7 @@
       state.reporters = repSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.name||'').localeCompare(b.name||''));
       state.ads = adSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.priority||0)-(a.priority||0));
       state.visitors = visSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.subscribers = notifSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.users = usrSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.admins = admSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.invites = invSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1700,12 +1714,38 @@
     function renderAnalytics() {
       const totalViews = state.articles.reduce((s, a) => s + (a.views || 0), 0);
       const publishedCount = state.articles.filter(a => a.status === 'published').length;
+      const subscriberCount = state.subscribers.filter(s => s.isSubscribed === true).length;
+      const blockedBots = state.visitors.filter(v => v.isBlocked && v.botDetected);
+
       document.getElementById('kpiGrid').innerHTML = [
         ['Published Stories', publishedCount],
         ['Total Views', totalViews.toLocaleString()],
+        ['Notification Subscribers', subscriberCount.toLocaleString()],
         ['Guest IP Profiles', state.visitors.length],
-        ['Registered Readers', state.users.length]
+        ['Registered Readers', state.users.length],
+        ['Auto-Blocked Bots', blockedBots.length]
       ].map(([l, v]) => '<div class="card"><div class="kpi-label">' + esc(l) + '</div><div class="kpi-val">' + esc(v) + '</div></div>').join('');
+
+      const botAlertEl = document.getElementById('botAlertBanner');
+      if (blockedBots.length > 0) {
+        botAlertEl.innerHTML =
+          '<div class="card" style="border-color:#dc2626;background:#fef2f2;">' +
+          '<h3 style="font-size:15px;color:#b91c1c;margin:0 0 6px;">Security Alert: Suspicious Bots Detected &amp; Auto-Blocked (' + blockedBots.length + ')</h3>' +
+          '<p style="font-size:12px;color:#7f1d1d;margin:0 0 12px;">The security engine automatically quarantined suspicious bot activity. Review and unblock legitimate visitors if needed.</p>' +
+          '<table><thead><tr><th>Masked IP</th><th>Device / Browser</th><th>Risk Score</th><th>Detection Reason</th><th>Action</th></tr></thead><tbody>' +
+          blockedBots.map(v =>
+            '<tr>' +
+            '<td style="font-family:monospace;">' + esc(v.ipMasked) + '</td>' +
+            '<td>' + esc((v.deviceType || '') + ' / ' + (v.browser || '')) + '</td>' +
+            '<td style="font-family:monospace;color:#b91c1c;font-weight:700;">' + esc(v.riskScore || 90) + '%</td>' +
+            '<td style="font-size:12px;">' + esc(v.blockReason || 'Automated traffic') + '</td>' +
+            '<td><button class="btn btn-sm btn-outline" data-block-vid="' + esc(v.id) + '" data-blocked="1">Unblock</button></td>' +
+            '</tr>'
+          ).join('') +
+          '</tbody></table></div>';
+      } else {
+        botAlertEl.innerHTML = '';
+      }
 
       const catScores = {};
       state.visitors.forEach(v => {
@@ -1734,12 +1774,16 @@
       document.getElementById('visitorProfilesBody').innerHTML = state.visitors.map(v => {
         const topCatEntry = Object.entries(v.categoryScores || {}).sort((a,b)=>b[1]-a[1])[0];
         const topCatName = topCatEntry ? ((state.categories.find(c=>c.id===topCatEntry[0])||{}).name || topCatEntry[0]) : '-';
+        const statusHtml = v.isBlocked
+          ? '<span style="color:#dc2626;font-weight:700;">' + (v.botDetected ? 'Bot Blocked' : 'Blocked') + '</span>' +
+            (v.blockReason ? '<div style="font-size:11px;color:#6b7280;margin-top:2px;">' + esc(v.blockReason) + '</div>' : '')
+          : '<span style="color:#059669;font-weight:600;">Active</span>';
         return '<tr>' +
           '<td style="font-family:monospace;">' + esc(v.ipMasked) + '</td>' +
           '<td>' + esc(v.deviceType + ' / ' + v.browser) + '</td>' +
           '<td>' + esc(topCatName) + '</td>' +
           '<td style="font-family:monospace;">' + (v.totalViews||0) + '</td>' +
-          '<td>' + (v.isBlocked ? '<span style="color:#dc2626;font-weight:600;">Blocked</span>' : 'Active') + '</td>' +
+          '<td>' + statusHtml + '</td>' +
           '<td><button class="btn btn-sm btn-outline" data-block-vid="' + esc(v.id) + '" data-blocked="' + (v.isBlocked ? '1':'0') + '">' + (v.isBlocked ? 'Unblock' : 'Block') + '</button></td>' +
           '</tr>';
       }).join('') || '<tr><td colspan="6">No visitor profiles tracked yet.</td></tr>';
@@ -1748,8 +1792,30 @@
         btn.onclick = async () => {
           const vid = btn.dataset.blockVid;
           const nextBlocked = btn.dataset.blocked !== '1';
-          await updateDoc(doc(db, 'visitor_profiles', vid), { isBlocked: nextBlocked });
-          toast(nextBlocked ? 'Visitor blocked' : 'Visitor unblocked');
+          const visitorObj = state.visitors.find(v => v.id === vid);
+          const payload = nextBlocked
+            ? { isBlocked: true, lastActiveAt: serverTimestamp() }
+            : { isBlocked: false, botDetected: false, riskScore: 0, blockReason: '', lastActiveAt: serverTimestamp() };
+          await updateDoc(doc(db, 'visitor_profiles', vid), payload);
+          if (!nextBlocked) {
+            try {
+              const idToken = state.user ? await state.user.getIdToken() : '';
+              if (idToken) {
+                await fetch('/api/security/unblock', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + idToken
+                  },
+                  body: JSON.stringify({
+                    visitorId: vid,
+                    ipMasked: visitorObj?.ipMasked || ''
+                  })
+                });
+              }
+            } catch (_unblockErr) {}
+          }
+          toast(nextBlocked ? 'Visitor blocked' : 'Visitor unblocked & IP cleared');
           await loadAllData();
         };
       });
@@ -1932,6 +1998,7 @@
         status: document.getElementById('artStatus').value,
         isFeatured: document.getElementById('artFeatured').checked,
         isBreaking: document.getElementById('artBreaking').checked,
+        isTrending: document.getElementById('artTrending').checked,
         views: existing ? (existing.views || 0) : 0,
         readTimeMinutes,
         tags,
@@ -2092,6 +2159,7 @@
           document.getElementById('artTags').value = (a.tags || []).join(', ');
           document.getElementById('artFeatured').checked = Boolean(a.isFeatured);
           document.getElementById('artBreaking').checked = Boolean(a.isBreaking);
+          document.getElementById('artTrending').checked = Boolean(a.isTrending);
           document.getElementById('artStatus').value = a.status || 'published';
           window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -2573,44 +2641,12 @@
       document.getElementById('hpShowMarquee').checked = Boolean(s.showMarquee);
       document.getElementById('hpShowPersonalized').checked = Boolean(s.showPersonalizedFeed);
       document.getElementById('hpShowExportNotice').checked = Boolean(s.showAdminExportNotice);
+      document.getElementById('hpLiveEnabled').checked = Boolean(s.liveStreamEnabled);
+      document.getElementById('hpLiveTitle').value = s.liveStreamTitle || '';
+      document.getElementById('hpLiveYoutubeUrl').value = s.liveStreamYoutubeUrl || '';
 
-      renderHeroSlidesList();
       renderHomepageSectionsList();
     }
-
-    function renderHeroSlidesList() {
-      const slides = state.settings.heroSlides || [];
-      document.getElementById('heroSlidesList').innerHTML = slides.map((sl, idx) =>
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid #e5e5e5;margin-bottom:6px;font-size:12px;">' +
-        '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>' + esc(sl.caption || 'Slide ' + (idx + 1)) + '</strong> — ' + esc(sl.imageUrl) + '</span>' +
-        '<button type="button" class="btn btn-sm btn-red" data-del-hslide="' + idx + '">Remove</button></div>'
-      ).join('') || '<p style="font-size:12px;color:#6b7280;margin:0;">No custom hero slides (featured articles will auto-populate slider).</p>';
-
-      document.querySelectorAll('[data-del-hslide]').forEach(b => {
-        b.onclick = () => {
-          state.settings.heroSlides.splice(Number(b.dataset.delHslide), 1);
-          renderHeroSlidesList();
-        };
-      });
-    }
-
-    document.getElementById('btnAddHeroSlide').onclick = () => {
-      const imageUrl = document.getElementById('heroSlideImg').value.trim();
-      if (!imageUrl) return;
-      state.settings.heroSlides = [
-        ...(state.settings.heroSlides || []),
-        {
-          id: 'slide-' + Date.now(),
-          imageUrl,
-          caption: document.getElementById('heroSlideCap').value.trim(),
-          linkUrl: document.getElementById('heroSlideLink').value.trim()
-        }
-      ].slice(0, 15);
-      document.getElementById('heroSlideImg').value = '';
-      document.getElementById('heroSlideCap').value = '';
-      document.getElementById('heroSlideLink').value = '';
-      renderHeroSlidesList();
-    };
 
     function renderHomepageSectionsList() {
       const list = state.settings.homepageSections || [];
@@ -2650,8 +2686,11 @@
         showMarquee: document.getElementById('hpShowMarquee').checked,
         showPersonalizedFeed: document.getElementById('hpShowPersonalized').checked,
         showAdminExportNotice: document.getElementById('hpShowExportNotice').checked,
+        liveStreamEnabled: document.getElementById('hpLiveEnabled').checked,
+        liveStreamTitle: document.getElementById('hpLiveTitle').value.trim().slice(0, 100),
+        liveStreamYoutubeUrl: document.getElementById('hpLiveYoutubeUrl').value.trim().slice(0, 1000),
         homepageSections: state.settings.homepageSections || [],
-        heroSlides: state.settings.heroSlides || []
+        heroSlides: []
       });
     };
 
