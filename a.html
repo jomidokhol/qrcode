@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lalpur Live — Standalone Admin Control Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #ffffff;
@@ -17,10 +20,10 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
+      font-family: "Plus Jakarta Sans", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
+      line-height: 1.55;
     }
     header {
       position: sticky;
@@ -78,7 +81,7 @@
     .kpi-val { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
     .form-row { margin-bottom: 14px; }
     label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #1f2937; }
-    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+    input[type="text"], input[type="email"], input[type="password"], input[type="url"], input[type="number"], select, textarea {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid #d4d4d4;
@@ -151,15 +154,61 @@
 
   <div id="authGate" class="auth-gate">
     <h1 style="font-size:24px;margin-bottom:8px;">Administrator Sign In</h1>
-    <p style="font-size:13px;color:#525252;margin-bottom:22px;">
-      Sign in with your verified Google admin account to manage Lalpur Live news, divisions, SEO metadata, homepage layout, and reader analytics.
+    <p style="font-size:13px;color:#525252;margin-bottom:18px;">
+      Sign in with any Google account or Email &amp; Password to manage Lalpur Live.
     </p>
-    <button id="btnSignIn" class="btn" style="width:100%;justify-content:center;padding:12px;">
-      Sign in with Google
-    </button>
-    <p id="authError" style="font-size:12px;color:#dc2626;margin-top:14px;"></p>
 
-    <details style="margin-top:24px;text-align:left;font-size:12px;color:#525252;">
+    <div id="fileProtoWarn" class="hidden" style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;font-size:12px;text-align:left;margin-bottom:16px;">
+      Opened via <code>file://</code>. Firebase login requires <code>http://</code> or <code>https://</code>. Run <code>npx serve .</code> in this folder or host on Vercel/Netlify and add the domain in Firebase Authentication Authorized Domains.
+    </div>
+
+    <div id="authStepCredentials">
+      <button id="btnSignIn" class="btn" style="width:100%;justify-content:center;padding:11px;margin-bottom:14px;">
+        Continue with Google (Any Gmail)
+      </button>
+
+      <div style="display:flex;align-items:center;gap:10px;margin:14px 0;color:#9ca3af;font-size:11px;">
+        <div style="flex:1;height:1px;background:#e5e5e5;"></div>
+        <span>OR EMAIL &amp; PASSWORD</span>
+        <div style="flex:1;height:1px;background:#e5e5e5;"></div>
+      </div>
+
+      <form id="emailAuthForm" style="text-align:left;">
+        <div class="form-row">
+          <label>Email Address</label>
+          <input type="email" id="authEmailInput" required placeholder="admin@example.com" />
+        </div>
+        <div class="form-row">
+          <label>Password</label>
+          <input type="password" id="authPassInput" required minlength="6" placeholder="Min 6 characters" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" id="btnEmailSignIn" class="btn" style="flex:1;justify-content:center;">Sign In</button>
+          <button type="button" id="btnEmailSignUp" class="btn btn-outline" style="flex:1;justify-content:center;">Create Account</button>
+        </div>
+        <div style="text-align:right;margin-top:8px;">
+          <button type="button" id="btnResetPass" style="background:none;border:none;color:#525252;font-size:11px;cursor:pointer;text-decoration:underline;">Forgot password?</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="authStepPasscode" class="hidden" style="text-align:left;margin-top:10px;">
+      <p id="passcodePromptText" style="font-size:13px;color:#374151;margin-bottom:12px;"></p>
+      <form id="passcodeForm">
+        <div class="form-row">
+          <label id="passcodeLabel">Master Admin Passcode</label>
+          <input type="password" id="adminPasscodeInput" required minlength="6" placeholder="Minimum 6 characters" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn" style="flex:1;justify-content:center;">Verify &amp; Enter</button>
+          <button type="button" id="btnSwitchAccount" class="btn btn-outline">Switch Account</button>
+        </div>
+      </form>
+    </div>
+
+    <p id="authError" style="font-size:12px;color:#dc2626;margin-top:14px;text-align:left;"></p>
+
+    <details style="margin-top:22px;text-align:left;font-size:12px;color:#525252;">
       <summary style="cursor:pointer;font-weight:600;">Firebase Connection Config</summary>
       <textarea id="cfgOverrideInput" style="margin-top:10px;font-family:monospace;font-size:11px;min-height:140px;"></textarea>
       <div style="display:flex;gap:8px;margin-top:8px;">
@@ -498,12 +547,36 @@
       <section id="tab-users" class="tab-panel hidden">
         <h2>User &amp; Role Control</h2>
         <div class="card" style="margin-bottom:20px;">
-          <h3 style="font-size:15px;">Grant Admin Access by User UID</h3>
-          <form id="grantAdminForm" class="grid-2">
-            <div class="form-row"><label>User Firebase UID *</label><input type="text" id="admUid" required /></div>
-            <div class="form-row"><label>User Email *</label><input type="text" id="admEmail" required /></div>
-            <div><button type="submit" class="btn btn-sm">Grant Admin Role</button></div>
+          <h3 style="font-size:15px;">Master Admin Passcode</h3>
+          <p style="font-size:12px;color:#525252;margin-top:0;">Any Gmail or Email/Password user who enters this passcode can unlock Admin access.</p>
+          <form id="changePasscodeForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+            <div style="flex:1;min-width:220px;">
+              <label>New Master Admin Passcode (min 6 chars)</label>
+              <input type="password" id="newMasterPasscode" required minlength="6" />
+            </div>
+            <button type="submit" class="btn btn-sm">Update Passcode</button>
           </form>
+        </div>
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="card">
+            <h3 style="font-size:15px;">Invite Admin by Email (Any Google Email)</h3>
+            <form id="inviteAdminForm">
+              <div class="form-row"><label>Google Email Address *</label><input type="text" id="invEmail" required placeholder="editor@gmail.com" /></div>
+              <button type="submit" class="btn btn-sm">Send Admin Invite</button>
+            </form>
+            <table style="margin-top:14px;">
+              <thead><tr><th>Invited Email</th><th></th></tr></thead>
+              <tbody id="invitesTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3 style="font-size:15px;">Grant Admin Access by User UID</h3>
+            <form id="grantAdminForm">
+              <div class="form-row"><label>User Firebase UID *</label><input type="text" id="admUid" required /></div>
+              <div class="form-row"><label>User Email *</label><input type="text" id="admEmail" required /></div>
+              <button type="submit" class="btn btn-sm">Grant Admin Role</button>
+            </form>
+          </div>
         </div>
         <div class="card" style="margin-bottom:20px;">
           <h3 style="font-size:15px;">Active Admins</h3>
@@ -527,10 +600,13 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+    import {
+      getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
     import {
       getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc,
-      query, limit, serverTimestamp
+      query, where, limit, serverTimestamp, writeBatch
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
     const DEFAULT_CFG = {
@@ -601,7 +677,8 @@
       articles: [],
       visitors: [],
       users: [],
-      admins: []
+      admins: [],
+      invites: []
     };
 
     function esc(v) {
@@ -646,21 +723,157 @@
       };
     });
 
+    if (window.location.protocol === 'file:') {
+      document.getElementById('fileProtoWarn').classList.remove('hidden');
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function formatAuthErr(err) {
+      const code = err?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        return 'Domain "' + window.location.hostname + '" is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.';
+      }
+      if (code === 'auth/operation-not-allowed') {
+        return 'This login method is not enabled yet in Firebase Console -> Authentication -> Sign-in method.';
+      }
+      if (code === 'auth/popup-blocked') {
+        return 'Popup was blocked by your browser. Allow popups or use Email & Password login below.';
+      }
+      return err?.message || 'Authentication failed.';
+    }
+
     document.getElementById('btnSignIn').onclick = async () => {
       document.getElementById('authError').textContent = '';
       try {
         await signInWithPopup(auth, provider);
       } catch (err) {
-        document.getElementById('authError').textContent = err.message || 'Sign in failed';
+        document.getElementById('authError').textContent = formatAuthErr(err);
       }
     };
 
+    document.getElementById('emailAuthForm').onsubmit = async (e) => {
+      e.preventDefault();
+      document.getElementById('authError').textContent = '';
+      const email = document.getElementById('authEmailInput').value.trim();
+      const pass = document.getElementById('authPassInput').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        document.getElementById('authError').textContent = formatAuthErr(err);
+      }
+    };
+
+    document.getElementById('btnEmailSignUp').onclick = async () => {
+      document.getElementById('authError').textContent = '';
+      const email = document.getElementById('authEmailInput').value.trim();
+      const pass = document.getElementById('authPassInput').value;
+      if (!email || pass.length < 6) {
+        document.getElementById('authError').textContent = 'Enter a valid email and a password of at least 6 characters.';
+        return;
+      }
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        document.getElementById('authError').textContent = formatAuthErr(err);
+      }
+    };
+
+    document.getElementById('btnResetPass').onclick = async () => {
+      document.getElementById('authError').textContent = '';
+      const email = document.getElementById('authEmailInput').value.trim();
+      if (!email) {
+        document.getElementById('authError').textContent = 'Enter your email address first to reset password.';
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        toast('Password reset email sent to ' + email);
+      } catch (err) {
+        document.getElementById('authError').textContent = formatAuthErr(err);
+      }
+    };
+
+    document.getElementById('btnSwitchAccount').onclick = () => signOut(auth);
     document.getElementById('btnSignOut').onclick = () => signOut(auth);
+
+    let gateInitialized = false;
+
+    document.getElementById('passcodeForm').onsubmit = async (e) => {
+      e.preventDefault();
+      document.getElementById('authError').textContent = '';
+      const user = auth.currentUser;
+      if (!user) return;
+      const passcode = document.getElementById('adminPasscodeInput').value;
+      if (passcode.length < 6) {
+        document.getElementById('authError').textContent = 'Passcode must be at least 6 characters.';
+        return;
+      }
+      try {
+        const passcodeHash = await sha256Hex(passcode);
+        const adminRef = doc(db, 'admins', user.uid);
+        if (!gateInitialized) {
+          const gateRef = doc(db, 'meta', 'admin_gate');
+          const statusRef = doc(db, 'meta', 'admin_status');
+          const batch = writeBatch(db);
+          batch.set(adminRef, {
+            uid: user.uid,
+            email: user.email || '',
+            addedBy: user.uid,
+            inviteId: '',
+            passcodeHash,
+            createdAt: serverTimestamp()
+          });
+          batch.set(gateRef, {
+            passcodeHash,
+            updatedBy: user.uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          batch.set(statusRef, {
+            initialized: true,
+            createdAt: serverTimestamp()
+          });
+          await batch.commit();
+          toast('Master Admin Passcode configured');
+        } else {
+          await setDoc(adminRef, {
+            uid: user.uid,
+            email: user.email || '',
+            addedBy: user.uid,
+            inviteId: '',
+            passcodeHash,
+            createdAt: serverTimestamp()
+          });
+          toast('Admin access unlocked');
+        }
+        document.getElementById('adminPasscodeInput').value = '';
+        await enterAdminDashboard(user);
+      } catch (err) {
+        document.getElementById('authError').textContent =
+          err?.code === 'permission-denied' ? 'Incorrect Master Admin Passcode.' : (err?.message || 'Verification failed.');
+      }
+    };
+
+    async function enterAdminDashboard(user) {
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('btnSignOut').classList.remove('hidden');
+      document.getElementById('userBadge').textContent = user.email || user.uid;
+      await loadAllData();
+    }
 
     onAuthStateChanged(auth, async (user) => {
       state.user = user;
+      document.getElementById('authError').textContent = '';
       if (!user) {
         document.getElementById('authGate').classList.remove('hidden');
+        document.getElementById('authStepCredentials').classList.remove('hidden');
+        document.getElementById('authStepPasscode').classList.add('hidden');
         document.getElementById('appShell').classList.add('hidden');
         document.getElementById('btnSignOut').classList.add('hidden');
         document.getElementById('userBadge').textContent = '';
@@ -668,25 +881,52 @@
       }
 
       try {
-        const isBootstrapped = user.email === 'nurt01boost@gmail.com' && user.emailVerified;
-        const adminSnap = await getDoc(doc(db, 'admins', user.uid));
-        if (!isBootstrapped && !adminSnap.exists()) {
-          document.getElementById('authError').textContent = 'Access denied: ' + user.email + ' is not an authorized admin.';
-          await signOut(auth);
+        const adminRef = doc(db, 'admins', user.uid);
+        const adminSnap = await getDoc(adminRef);
+
+        if (adminSnap.exists()) {
+          await enterAdminDashboard(user);
           return;
         }
-        document.getElementById('authGate').classList.add('hidden');
-        document.getElementById('appShell').classList.remove('hidden');
-        document.getElementById('btnSignOut').classList.remove('hidden');
-        document.getElementById('userBadge').textContent = user.email;
-        await loadAllData();
+
+        // Check verified email invite automatically
+        if (user.emailVerified && user.email) {
+          const invSnap = await getDocs(
+            query(collection(db, 'admin_invites'), where('email', '==', user.email.toLowerCase()), limit(1))
+          );
+          if (!invSnap.empty) {
+            const invDoc = invSnap.docs[0];
+            await setDoc(adminRef, {
+              uid: user.uid,
+              email: user.email,
+              addedBy: invDoc.data().addedBy || user.uid,
+              inviteId: invDoc.id,
+              passcodeHash: '',
+              createdAt: serverTimestamp()
+            });
+            await enterAdminDashboard(user);
+            return;
+          }
+        }
+
+        // Otherwise prompt to set or verify Master Admin Passcode
+        const statusSnap = await getDoc(doc(db, 'meta', 'admin_status'));
+        gateInitialized = statusSnap.exists();
+        document.getElementById('authStepCredentials').classList.add('hidden');
+        document.getElementById('authStepPasscode').classList.remove('hidden');
+        document.getElementById('passcodePromptText').textContent = gateInitialized
+          ? 'Signed in as ' + (user.email || user.uid) + '. Enter your Master Admin Passcode to unlock this account.'
+          : 'Signed in as ' + (user.email || user.uid) + '. Create a Master Admin Passcode so you can unlock Admin from any Gmail or Email/Password anytime.';
+        document.getElementById('passcodeLabel').textContent = gateInitialized
+          ? 'Enter Master Admin Passcode'
+          : 'Create Master Admin Passcode';
       } catch (err) {
-        document.getElementById('authError').textContent = err.message;
+        document.getElementById('authError').textContent = err?.message || 'Unable to verify admin status.';
       }
     });
 
     async function loadAllData() {
-      const [setSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, visSnap, usrSnap, admSnap] = await Promise.all([
+      const [setSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, visSnap, usrSnap, admSnap, invSnap] = await Promise.all([
         getDoc(doc(db, 'settings', 'site')),
         getDocs(query(collection(db, 'divisions'), limit(50))),
         getDocs(query(collection(db, 'categories'), limit(100))),
@@ -696,6 +936,7 @@
         getDocs(query(collection(db, 'visitor_profiles'), limit(150))),
         getDocs(query(collection(db, 'users'), limit(100))),
         getDocs(query(collection(db, 'admins'), limit(50))),
+        getDocs(query(collection(db, 'admin_invites'), limit(50))),
       ]);
 
       if (setSnap.exists()) {
@@ -709,6 +950,7 @@
       state.visitors = visSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.users = usrSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.admins = admSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.invites = invSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
       renderAll();
     }
@@ -1150,13 +1392,39 @@
       });
     }
 
-    // Users & Admins
+    // Users, Passcode, Invites & Admins
+    document.getElementById('changePasscodeForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('newMasterPasscode').value;
+      if (pass.length < 6) return;
+      const passcodeHash = await sha256Hex(pass);
+      await updateDoc(doc(db, 'meta', 'admin_gate'), {
+        passcodeHash,
+        updatedBy: state.user.uid,
+        updatedAt: serverTimestamp()
+      });
+      e.target.reset();
+      toast('Master Admin Passcode updated');
+    };
+
+    document.getElementById('inviteAdminForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('invEmail').value.trim().toLowerCase();
+      if (!email) return;
+      await addDoc(collection(db, 'admin_invites'), {
+        email, addedBy: state.user.uid, createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      toast('Admin invitation saved for ' + email);
+      await loadAllData();
+    };
+
     document.getElementById('grantAdminForm').onsubmit = async (e) => {
       e.preventDefault();
       const uid = document.getElementById('admUid').value.trim();
       const email = document.getElementById('admEmail').value.trim();
       await setDoc(doc(db, 'admins', uid), {
-        uid, email, addedBy: state.user.uid, createdAt: serverTimestamp()
+        uid, email, addedBy: state.user.uid, inviteId: '', passcodeHash: '', createdAt: serverTimestamp()
       });
       e.target.reset();
       toast('Admin access granted');
@@ -1164,11 +1432,23 @@
     };
 
     function renderUsers() {
+      document.getElementById('invitesTableBody').innerHTML = state.invites.map(inv =>
+        '<tr><td>' + esc(inv.email) + '</td><td><button class="btn btn-sm btn-red" data-del-inv="' + esc(inv.id) + '">Remove</button></td></tr>'
+      ).join('') || '<tr><td colspan="2">No pending email invites.</td></tr>';
+
+      document.querySelectorAll('[data-del-inv]').forEach(b => {
+        b.onclick = async () => {
+          await deleteDoc(doc(db, 'admin_invites', b.dataset.delInv));
+          toast('Invite removed');
+          await loadAllData();
+        };
+      });
+
       document.getElementById('adminsTableBody').innerHTML = state.admins.map(a =>
         '<tr><td>' + esc(a.email) + '</td><td style="font-family:monospace;font-size:11px;">' + esc(a.uid) + '</td><td>' +
         (a.uid === state.user.uid ? 'Current' : '<button class="btn btn-sm btn-red" data-rev-adm="' + esc(a.uid) + '">Revoke</button>') +
         '</td></tr>'
-      ).join('') || '<tr><td colspan="3">Only primary owner email is active.</td></tr>';
+      ).join('') || '<tr><td colspan="3">No active admins yet.</td></tr>';
 
       document.querySelectorAll('[data-rev-adm]').forEach(b => {
         b.onclick = async () => {
