@@ -285,7 +285,7 @@
       <button class="nav-btn" data-tab="taxonomy">Departments &amp; Categories</button>
       <button class="nav-btn" data-tab="marquee">Marquee Ticker</button>
       <button class="nav-btn" data-tab="epaper">পত্রিকা (E-Paper)</button>
-      <button class="nav-btn" data-tab="ads">Ad Manager</button>
+      <button class="nav-btn" data-tab="ads">Adsterra Ads</button>
       <button class="nav-btn" data-tab="homepage">Homepage &amp; Hero</button>
       <button class="nav-btn" data-tab="settings">Site, Logo &amp; SEO</button>
       <button class="nav-btn" data-tab="social">Social Media</button>
@@ -610,115 +610,82 @@
         </div>
       </section>
 
-      <!-- AD MANAGER TAB -->
+      <!-- ADSTERRA INTEGRATION TAB -->
       <section id="tab-ads" class="tab-panel hidden">
-        <h2>Advertisement Management &amp; Targeting</h2>
-        <div class="card" style="margin-bottom:20px;">
-          <form id="adForm">
-            <input type="hidden" id="adId" />
-            <div class="grid-2">
-              <div class="form-row"><label>Campaign Title *</label><input type="text" id="adTitle" required maxlength="120" placeholder="Sponsor Banner 1" /></div>
-              <div class="form-row">
-                <label>Ad Format * <button type="button" class="info-btn" data-info="ad-format" title="Format guide">i</button></label>
-                <select id="adFormat">
-                  <option value="image">Image (JPG / PNG / WebP)</option>
-                  <option value="gif">Animated GIF</option>
-                  <option value="svg">SVG Vector Banner</option>
-                  <option value="video">Video File (MP4 / WebM)</option>
-                  <option value="youtube">YouTube Video Ad</option>
-                  <option value="embed">Custom HTML / Embed Code</option>
-                </select>
+        <h2>অ্যাডস্ট্রা বিজ্ঞাপন ইন্টিগ্রেশন (Adsterra)</h2>
+        <div class="card">
+          <form id="adsterraForm">
+            <div style="padding:12px 14px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:10px;margin:0;font-weight:700;font-size:14px;color:#991b1b;cursor:pointer;">
+                <input type="checkbox" id="atEnabled" style="width:18px;height:18px;" /> সাইটে অ্যাডস্ট্রা বিজ্ঞাপন চালু রাখুন (Master ON/OFF)
+              </label>
+              <span style="font-size:11px;color:#7f1d1d;">স্ক্রিপ্ট বসিয়ে সংরক্ষণ করলেই সাইটের বিভিন্ন জায়গায় স্বয়ংক্রিয়ভাবে বিজ্ঞাপন চালু হবে।</span>
+            </div>
+
+            <!-- 1. Smartlink -->
+            <div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:16px;background:#fafafa;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14px;cursor:pointer;">
+                  <input type="checkbox" id="atSlEnabled" /> ১. Smartlink (ডাইরেক্ট লিংক)
+                  <button type="button" class="info-btn" data-info="at-smartlink" title="নির্দেশিকা">i</button>
+                </label>
               </div>
-              <div class="form-row" id="adMediaRow">
-                <label id="adMediaLabel">Media / Video / YouTube URL</label>
-                <div class="url-upload-row">
-                  <input type="url" id="adMediaUrl" maxlength="1000" placeholder="https://..." />
-                  <button type="button" id="adMediaUploadBtn" class="btn btn-sm btn-outline imgbb-upload-btn" data-upload-target="adMediaUrl">Upload ImgBB</button>
+              <div class="grid-2">
+                <div class="form-row">
+                  <label>Smartlink URL</label>
+                  <input type="url" id="atSlUrl" maxlength="1000" placeholder="https://www.profitablegatecpm.com/..." />
+                </div>
+                <div class="form-row">
+                  <label>বাটনের লেখা (Sponsor Button Label)</label>
+                  <input type="text" id="atSlLabel" maxlength="80" placeholder="Sponsored · বিস্তারিত দেখুন" />
                 </div>
               </div>
-              <div class="form-row" id="adClickUrlRow">
-                <label>Destination Click URL</label>
-                <input type="url" id="adClickUrl" maxlength="1000" placeholder="https://..." />
+            </div>
+
+            <!-- 2. Social Bar -->
+            <div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:16px;background:#fafafa;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14px;cursor:pointer;">
+                  <input type="checkbox" id="atSbEnabled" /> ২. Social Bar স্ক্রিপ্ট
+                  <button type="button" class="info-btn" data-info="at-socialbar" title="নির্দেশিকা">i</button>
+                </label>
               </div>
-              <div class="form-row">
-                <label>Placement Slot * <button type="button" class="info-btn" data-info="ad-placement" title="Placement guide">i</button></label>
-                <select id="adPlacement">
-                  <option value="hero-below">Below Homepage Marquee (1/3 Centered Compact)</option>
-                  <option value="grid-inline">Random Inside News Card Grid</option>
-                  <option value="article-top">Article Title / Header Area (1/3 Centered)</option>
-                  <option value="article-inline">Mid-Article Description Inline (1/3 Centered)</option>
-                  <option value="article-bottom">Article Bottom (1/3 Centered)</option>
-                  <option value="related-inline">Inside Related News List</option>
-                  <option value="feed-inline">Inline Between Homepage Sections</option>
-                  <option value="interstitial">Full-Screen Interstitial (Blurred Backdrop)</option>
-                  <option value="footer-above">Above Footer</option>
-                  <option value="all">All Inline Slots</option>
-                </select>
-              </div>
-              <div class="form-row">
-                <label>Targeting Mode * <button type="button" class="info-btn" data-info="ad-targeting" title="Targeting guide">i</button></label>
-                <select id="adTargetMode">
-                  <option value="all">Show Everywhere</option>
-                  <option value="specific">Show ONLY on Selected Pages / Categories</option>
-                  <option value="exclude">Exclude Selected Pages / Categories</option>
-                  <option value="random">Random Rotation</option>
-                </select>
+              <div class="form-row" style="margin-bottom:0;">
+                <label>Adsterra ড্যাশবোর্ড থেকে Social Bar &lt;script&gt; কোডটি এখানে পেস্ট করুন</label>
+                <textarea id="atSbScript" maxlength="8000" style="min-height:95px;font-family:monospace;font-size:12px;" placeholder="<script type='text/javascript' src='//pl....js'></script>"></textarea>
               </div>
             </div>
 
-            <div class="form-row hidden" id="adEmbedRow">
-              <label>Custom Embed HTML Code</label>
-              <textarea id="adEmbedCode" maxlength="10000" style="min-height:90px;font-family:monospace;font-size:12px;" placeholder="<div ...>...</div>"></textarea>
-            </div>
-
-            <div class="form-row hidden" id="adTargetPagesRow">
-              <label>Target Pages</label>
-              <div class="check-grid" id="adTargetPagesBox">
-                <label><input type="checkbox" value="home" class="ad-page-chk" /> Home</label>
-                <label><input type="checkbox" value="latest" class="ad-page-chk" /> Latest</label>
-                <label><input type="checkbox" value="article" class="ad-page-chk" /> Article Detail</label>
-                <label><input type="checkbox" value="division" class="ad-page-chk" /> Department Page</label>
-                <label><input type="checkbox" value="category" class="ad-page-chk" /> Category Page</label>
-                <label><input type="checkbox" value="subcategory" class="ad-page-chk" /> Subcategory Page</label>
-                <label><input type="checkbox" value="search" class="ad-page-chk" /> Search Page</label>
+            <!-- 3. Native Banner -->
+            <div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:16px;background:#fafafa;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14px;cursor:pointer;">
+                  <input type="checkbox" id="atNbEnabled" /> ৩. Native Banner স্ক্রিপ্ট
+                  <button type="button" class="info-btn" data-info="at-native" title="নির্দেশিকা">i</button>
+                </label>
+              </div>
+              <div class="form-row" style="margin-bottom:0;">
+                <label>Native Banner-এর সম্পূর্ণ &lt;script&gt; ও &lt;div id=&quot;container-...&quot;&gt; কোড পেস্ট করুন</label>
+                <textarea id="atNbScript" maxlength="8000" style="min-height:115px;font-family:monospace;font-size:12px;" placeholder="<script async='async' data-cfasync='false' src='//.../invoke.js'></script>&#10;<div id='container-...'></div>"></textarea>
               </div>
             </div>
 
-            <div class="form-row hidden" id="adTargetCatsRow">
-              <label>Target Categories (optional; leave unchecked for any)</label>
-              <div class="check-grid" id="adTargetCatsBox"></div>
-            </div>
-
-            <div class="inline-checks">
-              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="adIsActive" checked /> Active</label>
-              <div id="adDurationWrap" class="hidden" style="display:inline-flex;align-items:center;gap:8px;">
-                <span>Full-Screen Auto-Close:</span>
-                <select id="adDuration" style="width:auto;">
-                  <option value="3">3 seconds</option>
-                  <option value="4" selected>4 seconds</option>
-                  <option value="5">5 seconds (Max)</option>
-                </select>
+            <!-- 4. Extra Display Banner (Optional) -->
+            <div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:18px;background:#fafafa;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14px;cursor:pointer;">
+                  <input type="checkbox" id="atBnEnabled" /> ৪. অতিরিক্ত Display Banner স্ক্রিপ্ট (ঐচ্ছিক 300×250 / 728×90)
+                  <button type="button" class="info-btn" data-info="at-banner" title="নির্দেশিকা">i</button>
+                </label>
               </div>
-              <div style="display:inline-flex;align-items:center;gap:8px;">
-                <span>Priority:</span>
-                <input type="number" id="adPriority" value="10" min="0" max="1000" style="width:90px;" />
+              <div class="form-row" style="margin-bottom:0;">
+                <label>অতিরিক্ত ব্যানার কোড (নিউজ গ্রিড ও আর্টিকেলের মাঝখানে অটোমেটিক বসবে)</label>
+                <textarea id="atBnScript" maxlength="8000" style="min-height:95px;font-family:monospace;font-size:12px;" placeholder="<script type='text/javascript'>atOptions = { ... };</script>"></textarea>
               </div>
             </div>
-            <p id="adNoteText" style="font-size:11px;color:#6b7280;margin:0 0 12px;">Video ads always play muted. Unneeded fields automatically hide based on format, slot, and targeting mode.</p>
 
-            <div style="display:flex;gap:10px;">
-              <button type="submit" class="btn">Save Ad Campaign</button>
-              <button type="button" id="btnResetAd" class="btn btn-outline">Reset</button>
-            </div>
+            <button type="submit" class="btn" id="btnSaveAdsterra">অ্যাডস্ট্রা সেটিংস সংরক্ষণ করুন</button>
           </form>
-        </div>
-
-        <div class="card" style="overflow-x:auto;">
-          <h3 style="font-size:15px;margin-bottom:12px;">Active &amp; Scheduled Campaigns</h3>
-          <table>
-            <thead><tr><th>Title</th><th>Format / Placement</th><th>Targeting</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody id="adsTableBody"></tbody>
-          </table>
         </div>
       </section>
 
@@ -916,27 +883,31 @@
         </div>
       </section>
 
-      <!-- Visual Hotspot Mapping Modal -->
-      <div id="epHotspotModal" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.85);display:flex;flex-direction:column;">
-        <div style="background:#0a0a0a;color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #dc2626;flex-shrink:0;">
-          <div>
+      <!-- Upgraded Large Visual Hotspot Mapping Modal with Auto-Detect, Drag-Move & 8-Handle Resize -->
+      <div id="epHotspotModal" class="hidden" style="position:fixed;inset:0;z-index:9999;background:#111111;display:flex;flex-direction:column;">
+        <div style="background:#0a0a0a;color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid #dc2626;flex-shrink:0;flex-wrap:wrap;">
+          <div style="min-width:180px;">
             <strong id="epMapTitle" style="font-size:15px;">পাতা ম্যাপিং / হটসপট এডিটর</strong>
-            <div style="font-size:11px;color:#a3a3a3;">ছবির ওপর মাউস বা আঙুল টেনে (drag) প্রতিটি সংবাদের চারপাশে বক্স আঁকুন।</div>
+            <div style="font-size:11px;color:#a3a3a3;">ফাঁকা জায়গায় টেনে নতুন বক্স আঁকুন · বক্সে ক্লিক করে ড্র্যাগ বা কোণা টেনে সাইজ ঠিক করুন</div>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button type="button" id="btnEpMapSave" class="btn btn-sm">ম্যাপিং সংরক্ষণ</button>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button type="button" id="btnEpMapAuto" class="btn btn-sm" style="background:#2563eb;border-color:#2563eb;">✨ অটো ডিটেক্ট ম্যাপিং</button>
+            <button type="button" id="btnEpMapZoomOut" class="btn btn-sm btn-outline" style="color:#fff;border-color:#525252;">−</button>
+            <span id="epMapZoomLabel" style="font-size:12px;font-family:monospace;min-width:42px;text-align:center;">100%</span>
+            <button type="button" id="btnEpMapZoomIn" class="btn btn-sm btn-outline" style="color:#fff;border-color:#525252;">+</button>
+            <button type="button" id="btnEpMapSave" class="btn btn-sm" style="background:#059669;border-color:#059669;">ম্যাপিং সংরক্ষণ</button>
             <button type="button" id="btnEpMapClose" class="btn btn-sm btn-outline" style="color:#fff;border-color:#525252;">বন্ধ করুন</button>
           </div>
         </div>
-        <div style="flex:1;overflow:auto;display:grid;grid-template-columns:1fr 290px;gap:16px;padding:16px;align-items:start;">
-          <div style="background:#171717;padding:12px;border-radius:8px;display:flex;justify-content:center;">
-            <div id="epMapCanvasWrap" style="position:relative;max-width:780px;width:100%;user-select:none;touch-action:none;cursor:crosshair;background:#fff;">
+        <div style="flex:1;overflow:auto;display:grid;grid-template-columns:1fr 270px;gap:12px;padding:12px;align-items:start;">
+          <div style="background:#1c1c1c;padding:12px;border-radius:8px;overflow:auto;min-height:80vh;">
+            <div id="epMapCanvasWrap" style="position:relative;width:100%;max-width:1200px;margin:0 auto;user-select:none;touch-action:none;cursor:crosshair;background:#fff;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
               <img id="epMapImg" src="" alt="Page mapping" draggable="false" style="width:100%;height:auto;display:block;pointer-events:none;" />
-              <div id="epMapBoxesLayer" style="position:absolute;inset:0;pointer-events:none;"></div>
-              <div id="epMapDrawRect" class="hidden" style="position:absolute;border:2px dashed #dc2626;background:rgba(220,38,38,0.18);pointer-events:none;"></div>
+              <div id="epMapBoxesLayer" style="position:absolute;inset:0;"></div>
+              <div id="epMapDrawRect" class="hidden" style="position:absolute;border:2px dashed #2563eb;background:rgba(37,99,235,0.18);pointer-events:none;"></div>
             </div>
           </div>
-          <div style="background:#ffffff;color:#0a0a0a;padding:14px;border-radius:8px;max-height:calc(100vh - 100px);overflow:auto;">
+          <div style="background:#ffffff;color:#0a0a0a;padding:12px;border-radius:8px;max-height:calc(100vh - 96px);overflow:auto;position:sticky;top:0;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
               <strong style="font-size:13px;">চিহ্নিত অংশ (<span id="epMapListCount">0</span>)</strong>
               <button type="button" id="btnEpMapClear" class="btn btn-sm btn-red">সব মুছুন</button>
@@ -1156,6 +1127,19 @@
       articles: [],
       reporters: [],
       ads: [],
+      adsterra: {
+        enabled: false,
+        smartlinkEnabled: false,
+        smartlinkUrl: '',
+        smartlinkLabel: 'Sponsored · বিস্তারিত দেখুন',
+        smartlinkOpenMode: 'card',
+        socialBarEnabled: false,
+        socialBarScript: '',
+        nativeBannerEnabled: false,
+        nativeBannerScript: '',
+        bannerEnabled: false,
+        bannerScript: ''
+      },
       visitors: [],
       subscribers: [],
       users: [],
@@ -1239,7 +1223,7 @@
           taxonomy: 'ডিপার্টমেন্ট ও ক্যাটাগরি',
           marquee: 'ব্রেকিং নিউজ টিকার',
           epaper: 'পত্রিকা (E-Paper)',
-          ads: 'বিজ্ঞাপন ব্যবস্থাপনা',
+          ads: 'অ্যাডস্ট্রা বিজ্ঞাপন',
           homepage: 'হোমপেজ লেআউট',
           settings: 'সাইট, লোগো ও এসইও',
           social: 'সোশ্যাল মিডিয়া',
@@ -1252,7 +1236,7 @@
           'tab-taxonomy': 'ডিপার্টমেন্ট, ক্যাটাগরি ও সাব-ক্যাটাগরি',
           'tab-marquee': 'ব্রেকিং নিউজ স্ক্রলিং টিকার',
           'tab-epaper': 'পত্রিকা (E-Paper) ম্যানেজমেন্ট',
-          'tab-ads': 'বিজ্ঞাপন ব্যবস্থাপনা ও টার্গেটিং',
+          'tab-ads': 'অ্যাডস্ট্রা (Adsterra) বিজ্ঞাপন ইন্টিগ্রেশন',
           'tab-homepage': 'হোমপেজ কাস্টমাইজেশন ও লেআউট',
           'tab-settings': 'সাইট ব্র্যান্ডিং, লোগো, ImgBB ও মেটা সেটিংস',
           'tab-social': 'সোশ্যাল মিডিয়া চ্যানেল',
@@ -1265,7 +1249,6 @@
           btnVerifySlug: 'যাচাই করুন',
           btnResetArticle: 'নতুন / রিসেট',
           btnResetReporter: 'রিসেট',
-          btnResetAd: 'রিসেট',
           btnAddHpSection: 'হোমপেজ সেকশন যোগ করুন',
           btnRteImage: '+ ছবির লিংক',
           btnRteUploadImage: '+ ছবি আপলোড'
@@ -1277,7 +1260,6 @@
           catForm: 'ক্যাটাগরি যোগ করুন',
           subForm: 'সাব-ক্যাটাগরি যোগ করুন',
           marqueeForm: 'টিকার আইটেম যোগ করুন',
-          adForm: 'বিজ্ঞাপন সংরক্ষণ করুন',
           homepageForm: 'হোমপেজ সেটিংস সংরক্ষণ করুন',
           settingsForm: 'সাইট ও মেটা সেটিংস সংরক্ষণ করুন',
           socialForm: 'সোশ্যাল লিংক যোগ করুন'
@@ -1295,7 +1277,7 @@
           taxonomy: 'Departments & Categories',
           marquee: 'Marquee Ticker',
           epaper: 'E-Paper',
-          ads: 'Ad Manager',
+          ads: 'Adsterra Ads',
           homepage: 'Homepage Layout',
           settings: 'Site, Logo & SEO',
           social: 'Social Media',
@@ -1308,7 +1290,7 @@
           'tab-taxonomy': 'Departments, Categories & Subcategories',
           'tab-marquee': 'Breaking News Marquee Ticker',
           'tab-epaper': 'E-Paper Editions & Hotspot Mapping',
-          'tab-ads': 'Advertisement Management & Targeting',
+          'tab-ads': 'Adsterra Script Integration',
           'tab-homepage': 'Homepage Customization & Layout',
           'tab-settings': 'Site Branding, Logo & Meta Settings',
           'tab-social': 'Social Media Channels',
@@ -1321,7 +1303,6 @@
           btnVerifySlug: 'Verify Slug',
           btnResetArticle: 'New / Reset',
           btnResetReporter: 'Reset',
-          btnResetAd: 'Reset',
           btnAddHpSection: 'Add Homepage Section',
           btnRteImage: '+ Image URL',
           btnRteUploadImage: '+ Upload Photo'
@@ -1333,7 +1314,6 @@
           catForm: 'Add Category',
           subForm: 'Add Subcategory',
           marqueeForm: 'Add Marquee Item',
-          adForm: 'Save Ad Campaign',
           homepageForm: 'Save Homepage Configuration',
           settingsForm: 'Save Site & Meta Settings',
           socialForm: 'Add Social Link'
@@ -1824,8 +1804,9 @@
     });
 
     async function loadAllData() {
-      const [setSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, adSnap, visSnap, notifSnap, usrSnap, admSnap, invSnap, epCatSnap, epEdSnap] = await Promise.all([
+      const [setSnap, atSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, visSnap, notifSnap, usrSnap, admSnap, invSnap, epCatSnap, epEdSnap] = await Promise.all([
         getDoc(doc(db, 'settings', 'site')),
+        getDoc(doc(db, 'settings', 'adsterra')).catch(() => null),
         getDoc(doc(db, 'meta', 'admin_integrations')).catch(() => null),
         getDocs(query(collection(db, 'divisions'), limit(50))),
         getDocs(query(collection(db, 'categories'), limit(100))),
@@ -1833,7 +1814,6 @@
         getDocs(query(collection(db, 'marquee_items'), limit(30))),
         getDocs(query(collection(db, 'articles'), limit(150))),
         getDocs(query(collection(db, 'reporters'), limit(100))),
-        getDocs(query(collection(db, 'ads'), limit(60))),
         getDocs(query(collection(db, 'visitor_profiles'), limit(150))),
         getDocs(query(collection(db, 'notification_subscribers'), limit(2000))).catch(() => ({ docs: [] })),
         getDocs(query(collection(db, 'users'), limit(100))),
@@ -1846,6 +1826,9 @@
       if (setSnap.exists()) {
         state.settings = { ...state.settings, ...setSnap.data() };
       }
+      if (atSnap && atSnap.exists()) {
+        state.adsterra = { ...state.adsterra, ...atSnap.data() };
+      }
       if (intSnap && intSnap.exists()) {
         const keyVal = intSnap.data()?.imgbbApiKey || '';
         state.imgbbApiKey = keyVal;
@@ -1857,7 +1840,6 @@
       state.marqueeItems = mqSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||0)-(b.order||0));
       state.articles = artSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.reporters = repSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.name||'').localeCompare(b.name||''));
-      state.ads = adSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.priority||0)-(a.priority||0));
       state.visitors = visSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.subscribers = notifSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.users = usrSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1877,7 +1859,7 @@
       renderArticlesTable();
       renderMarquee();
       renderEpaperAll();
-      renderAds();
+      renderAdsterraForm();
       renderSettingsForms();
       renderSocial();
       renderUsers();
@@ -2610,36 +2592,23 @@
       });
     }
 
-    // Info Help Modal Content (Bengali explanations for Ad Manager options)
+    // Info Help Modal Content (Adsterra Bengali Guides)
     const INFO_HELP = {
-      'ad-placement': {
-        title: 'বিজ্ঞাপনের অবস্থান (Placement Slot) নির্দেশিকা',
-        html: '<ul style="padding-left:18px;margin:0;display:grid;gap:8px;">' +
-          '<li><strong>Below Homepage Marquee (hero-below):</strong> হোমপেজের মার্কিউ টিকারের ঠিক নিচে মাঝখানে ছোট (১/৩ অংশ) বক্স আকারে দেখাবে।</li>' +
-          '<li><strong>Random Inside News Card Grid (grid-inline):</strong> হোমপেজ ও ডিপার্টমেন্ট/ক্যাটাগরি পেজের নিউজ কার্ডগুলোর মাঝখানে র‍্যান্ডমলি কার্ড হিসেবে দেখাবে।</li>' +
-          '<li><strong>Article Top / Inline / Bottom:</strong> সংবাদ পড়ার পেজের শিরোনাম/ছবির কাছে, বর্ণনার মাঝখানে বা নিচে মাঝখানে ছোট (১/৩ অংশ) আকারে দেখাবে।</li>' +
-          '<li><strong>Related News Inline:</strong> সংবাদের নিচে "আরও খবর" তালিকার ভেতরে দেখাবে।</li>' +
-          '<li><strong>Full-Screen Interstitial:</strong> সাইট বা নিউজ খোলার সময় সম্পূর্ণ স্ক্রিন জুড়ে পপআপ হিসেবে দেখাবে এবং ওপর-নিচের ফাঁকা অংশ ব্লারি হবে।</li>' +
-          '<li><strong>Above Footer:</strong> ফুটারের ঠিক ওপরে পুরো প্রস্থে দেখাবে।</li>' +
-          '</ul>'
+      'at-smartlink': {
+        title: 'Adsterra Smartlink নির্দেশিকা',
+        html: '<p style="margin:0;line-height:1.6;">আপনার Adsterra ড্যাশবোর্ডের <strong>Direct Link / Smartlink</strong> সেকশন থেকে পাওয়া লিংকটি এখানে পেস্ট করুন। এটি সাইটের স্পন্সরড বাটন/কার্ড আকারে স্বয়ংক্রিয়ভাবে প্রদর্শিত হবে।</p>'
       },
-      'ad-format': {
-        title: 'বিজ্ঞাপনের ধরন (Ad Format) নির্দেশিকা',
-        html: '<ul style="padding-left:18px;margin:0;display:grid;gap:8px;">' +
-          '<li><strong>Image / GIF / SVG:</strong> ছবির লিংক দিন অথবা ImgBB বাটন দিয়ে আপলোড করুন।</li>' +
-          '<li><strong>Video File (MP4 / WebM):</strong> সরাসরি ভিডিও ফাইলের URL দিন (সব ভিডিও বিজ্ঞাপন শব্দহীন/মিউটেড চলবে)।</li>' +
-          '<li><strong>YouTube Video Ad:</strong> ইউটিউব ভিডিও বা শর্টসের লিংক দিন।</li>' +
-          '<li><strong>Custom HTML / Embed:</strong> সরাসরি অ্যাড নেটওয়ার্ক বা কাস্টম HTML কোড বসান।</li>' +
-          '</ul>'
+      'at-socialbar': {
+        title: 'Adsterra Social Bar নির্দেশিকা',
+        html: '<p style="margin:0;line-height:1.6;">Adsterra থেকে কপি করা <strong>Social Bar</strong>-এর সম্পূর্ণ <code>&lt;script&gt;...&lt;/script&gt;</code> ট্যাগটি বক্সে পেস্ট করুন। এটি সাইটের প্রতিটি পাবলিক পেজে (হোম, নিউজ, পত্রিকা, লাইভ) স্বয়ংক্রিয়ভাবে চালু হবে।</p>'
       },
-      'ad-targeting': {
-        title: 'টার্গেটিং মোড (Targeting Mode) নির্দেশিকা',
-        html: '<ul style="padding-left:18px;margin:0;display:grid;gap:8px;">' +
-          '<li><strong>Show Everywhere:</strong> সাইটের সব পেজ ও সব ক্যাটাগরিতে বিজ্ঞাপনটি চলবে।</li>' +
-          '<li><strong>Show ONLY on Selected:</strong> শুধুমাত্র আপনি যে পেজ বা ক্যাটাগরি টিক দেবেন সেখানেই দেখাবে।</li>' +
-          '<li><strong>Exclude Selected:</strong> নির্বাচিত পেজ বা ক্যাটাগরি বাদ দিয়ে বাকি সব জায়গায় দেখাবে।</li>' +
-          '<li><strong>Random Rotation:</strong> একাধিক বিজ্ঞাপনের মধ্য থেকে র‍্যান্ডমলি পরিবর্তিত হয়ে প্রদর্শিত হবে।</li>' +
-          '</ul>'
+      'at-native': {
+        title: 'Adsterra Native Banner নির্দেশিকা',
+        html: '<p style="margin:0;line-height:1.6;">Adsterra ড্যাশবোর্ডে <strong>Native Banner</strong> তৈরি করে পাওয়া সম্পূর্ণ কোড (<code>&lt;script&gt;</code> এবং <code>&lt;div id="container-..."&gt;</code>) বক্সে পেস্ট করুন। এটি নিউজ ফিড, মার্কিউয়ের নিচে, আর্টিকেল এবং ফুটারের ওপরে অটোমেটিক বসে যাবে।</p>'
+      },
+      'at-banner': {
+        title: 'অতিরিক্ত Display Banner নির্দেশিকা',
+        html: '<p style="margin:0;line-height:1.6;">ঐচ্ছিকভাবে 300×250 বা 728×90 সাইজের Adsterra ব্যানার স্ক্রিপ্ট এখানে বসাতে পারেন। নিউজ কার্ডের মাঝখানে ও আর্টিকেল পেজের অতিরিক্ত স্লটে এটি স্বয়ংক্রিয়ভাবে দেখাবে।</p>'
       }
     };
 
@@ -2657,128 +2626,53 @@
     document.getElementById('btnCloseInfoModal').onclick = () => infoModalEl.classList.add('hidden');
     infoModalEl.onclick = (e) => { if (e.target === infoModalEl) infoModalEl.classList.add('hidden'); };
 
-    function syncAdFormVisibility() {
-      const fmt = document.getElementById('adFormat').value;
-      const plc = document.getElementById('adPlacement').value;
-      const tgt = document.getElementById('adTargetMode').value;
-
-      const isEmbed = fmt === 'embed';
-      const isUploadable = fmt === 'image' || fmt === 'gif' || fmt === 'svg';
-      const isInterstitial = plc === 'interstitial';
-      const needsTargets = tgt === 'specific' || tgt === 'exclude';
-
-      document.getElementById('adEmbedRow').classList.toggle('hidden', !isEmbed);
-      document.getElementById('adMediaRow').classList.toggle('hidden', isEmbed);
-      document.getElementById('adClickUrlRow').classList.toggle('hidden', isEmbed);
-      document.getElementById('adMediaUploadBtn').classList.toggle('hidden', !isUploadable);
-      document.getElementById('adDurationWrap').classList.toggle('hidden', !isInterstitial);
-      document.getElementById('adTargetPagesRow').classList.toggle('hidden', !needsTargets);
-      document.getElementById('adTargetCatsRow').classList.toggle('hidden', !needsTargets);
-
-      const mediaLabel = document.getElementById('adMediaLabel');
-      if (fmt === 'youtube') mediaLabel.textContent = 'YouTube Video URL *';
-      else if (fmt === 'video') mediaLabel.textContent = 'Video File URL (MP4 / WebM) *';
-      else mediaLabel.textContent = 'Image / GIF / SVG URL *';
+    // Adsterra Settings Render & Save
+    function renderAdsterraForm() {
+      const a = state.adsterra || {};
+      const byId = (id) => document.getElementById(id);
+      if (byId('atEnabled')) byId('atEnabled').checked = Boolean(a.enabled);
+      if (byId('atSlEnabled')) byId('atSlEnabled').checked = Boolean(a.smartlinkEnabled);
+      if (byId('atSlUrl')) byId('atSlUrl').value = a.smartlinkUrl || '';
+      if (byId('atSlLabel')) byId('atSlLabel').value = a.smartlinkLabel || 'Sponsored · বিস্তারিত দেখুন';
+      if (byId('atSbEnabled')) byId('atSbEnabled').checked = Boolean(a.socialBarEnabled);
+      if (byId('atSbScript')) byId('atSbScript').value = a.socialBarScript || '';
+      if (byId('atNbEnabled')) byId('atNbEnabled').checked = Boolean(a.nativeBannerEnabled);
+      if (byId('atNbScript')) byId('atNbScript').value = a.nativeBannerScript || '';
+      if (byId('atBnEnabled')) byId('atBnEnabled').checked = Boolean(a.bannerEnabled);
+      if (byId('atBnScript')) byId('atBnScript').value = a.bannerScript || '';
     }
 
-    document.getElementById('adFormat').onchange = syncAdFormVisibility;
-    document.getElementById('adPlacement').onchange = syncAdFormVisibility;
-    document.getElementById('adTargetMode').onchange = syncAdFormVisibility;
-    syncAdFormVisibility();
-
-    // Ads Management
-    document.getElementById('adForm').onsubmit = async (e) => {
+    document.getElementById('adsterraForm').onsubmit = async (e) => {
       e.preventDefault();
-      const id = document.getElementById('adId').value;
-      const targetPages = Array.from(document.querySelectorAll('.ad-page-chk:checked')).map(c => c.value);
-      const targetCategoryIds = Array.from(document.querySelectorAll('.ad-cat-chk:checked')).map(c => c.value);
-      const existing = id ? state.ads.find(a => a.id === id) : null;
-
-      const payload = {
-        title: document.getElementById('adTitle').value.trim().slice(0, 120),
-        format: document.getElementById('adFormat').value,
-        mediaUrl: document.getElementById('adMediaUrl').value.trim().slice(0, 1000),
-        embedCode: document.getElementById('adEmbedCode').value.trim().slice(0, 10000),
-        clickUrl: document.getElementById('adClickUrl').value.trim().slice(0, 1000),
-        placement: document.getElementById('adPlacement').value,
-        targetMode: document.getElementById('adTargetMode').value,
-        targetPages: targetPages.slice(0, 10),
-        targetCategoryIds: targetCategoryIds.slice(0, 30),
-        durationSeconds: Math.min(10, Math.max(1, parseInt(document.getElementById('adDuration').value || '4', 10))),
-        isActive: document.getElementById('adIsActive').checked,
-        priority: Math.min(1000, Math.max(0, parseInt(document.getElementById('adPriority').value || '10', 10))),
-        updatedAt: serverTimestamp()
-      };
-
-      if (id) {
-        await updateDoc(doc(db, 'ads', id), { ...payload, createdAt: existing.createdAt });
-        toast('Ad campaign updated');
-      } else {
-        await addDoc(collection(db, 'ads'), { ...payload, createdAt: serverTimestamp() });
-        toast('Ad campaign created');
+      const saveBtn = document.getElementById('btnSaveAdsterra');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'সংরক্ষণ হচ্ছে...';
+      try {
+        const payload = {
+          enabled: document.getElementById('atEnabled').checked,
+          smartlinkEnabled: document.getElementById('atSlEnabled').checked,
+          smartlinkUrl: document.getElementById('atSlUrl').value.trim().slice(0, 1000),
+          smartlinkLabel: document.getElementById('atSlLabel').value.trim().slice(0, 80) || 'Sponsored · বিস্তারিত দেখুন',
+          smartlinkOpenMode: 'card',
+          socialBarEnabled: document.getElementById('atSbEnabled').checked,
+          socialBarScript: document.getElementById('atSbScript').value.trim().slice(0, 8000),
+          nativeBannerEnabled: document.getElementById('atNbEnabled').checked,
+          nativeBannerScript: document.getElementById('atNbScript').value.trim().slice(0, 8000),
+          bannerEnabled: document.getElementById('atBnEnabled').checked,
+          bannerScript: document.getElementById('atBnScript').value.trim().slice(0, 8000),
+          updatedAt: serverTimestamp(),
+          updatedBy: state.user.uid
+        };
+        await setDoc(doc(db, 'settings', 'adsterra'), payload);
+        state.adsterra = payload;
+        toast('অ্যাডস্ট্রা স্ক্রিপ্ট সেটিংস সংরক্ষণ করা হয়েছে!');
+      } catch (err) {
+        toast('সংরক্ষণ ব্যর্থ: ' + (err?.message || ''));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'অ্যাডস্ট্রা সেটিংস সংরক্ষণ করুন';
       }
-      document.getElementById('adForm').reset();
-      document.getElementById('adId').value = '';
-      syncAdFormVisibility();
-      await loadAllData();
     };
-
-    document.getElementById('btnResetAd').onclick = () => {
-      document.getElementById('adForm').reset();
-      document.getElementById('adId').value = '';
-      syncAdFormVisibility();
-    };
-
-    function renderAds() {
-      const catBox = document.getElementById('adTargetCatsBox');
-      catBox.innerHTML = state.categories.map(c =>
-        '<label><input type="checkbox" value="' + esc(c.id) + '" class="ad-cat-chk" /> ' + esc(c.name) + '</label>'
-      ).join('') || '<span style="font-size:12px;color:#6b7280;">No categories yet.</span>';
-
-      document.getElementById('adsTableBody').innerHTML = state.ads.map(ad =>
-        '<tr>' +
-        '<td><strong>' + esc(ad.title) + '</strong></td>' +
-        '<td>' + esc(ad.format) + ' / ' + esc(ad.placement) + (ad.placement === 'interstitial' ? ' (' + (ad.durationSeconds || 4) + 's)' : '') + '</td>' +
-        '<td>' + esc(ad.targetMode) + (ad.targetPages?.length ? ' (' + ad.targetPages.join(', ') + ')' : '') + '</td>' +
-        '<td>' + (ad.isActive ? 'Active' : 'Paused') + '</td>' +
-        '<td style="white-space:nowrap;">' +
-          '<button class="btn btn-sm btn-outline" data-edit-ad="' + esc(ad.id) + '">Edit</button> ' +
-          '<button class="btn btn-sm btn-red" data-del-ad="' + esc(ad.id) + '">Delete</button>' +
-        '</td>' +
-        '</tr>'
-      ).join('') || '<tr><td colspan="5">No ad campaigns configured yet.</td></tr>';
-
-      document.querySelectorAll('[data-edit-ad]').forEach(b => {
-        b.onclick = () => {
-          const ad = state.ads.find(x => x.id === b.dataset.editAd);
-          if (!ad) return;
-          document.getElementById('adId').value = ad.id;
-          document.getElementById('adTitle').value = ad.title || '';
-          document.getElementById('adFormat').value = ad.format || 'image';
-          document.getElementById('adMediaUrl').value = ad.mediaUrl || '';
-          document.getElementById('adClickUrl').value = ad.clickUrl || '';
-          document.getElementById('adEmbedCode').value = ad.embedCode || '';
-          document.getElementById('adPlacement').value = ad.placement || 'hero-below';
-          document.getElementById('adTargetMode').value = ad.targetMode || 'all';
-          document.getElementById('adDuration').value = String(ad.durationSeconds || 4);
-          document.getElementById('adIsActive').checked = Boolean(ad.isActive);
-          document.getElementById('adPriority').value = ad.priority ?? 10;
-          document.querySelectorAll('.ad-page-chk').forEach(c => { c.checked = (ad.targetPages || []).includes(c.value); });
-          document.querySelectorAll('.ad-cat-chk').forEach(c => { c.checked = (ad.targetCategoryIds || []).includes(c.value); });
-          syncAdFormVisibility();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-      });
-
-      document.querySelectorAll('[data-del-ad]').forEach(b => {
-        b.onclick = async () => {
-          if (!confirm('Delete this ad campaign?')) return;
-          await deleteDoc(doc(db, 'ads', b.dataset.delAd));
-          toast('Ad deleted');
-          await loadAllData();
-        };
-      });
-    }
 
     // Settings, Hero Slides & Homepage Save Helper
     async function saveSiteSettings(partial) {
@@ -3017,7 +2911,6 @@
     let epRemovedPageIds = [];
     let epMapPageIndex = -1;
     let epMapTempHotspots = [];
-    let epDragState = null;
 
     const epDateInput = document.getElementById('epEdDate');
     if (epDateInput && !epDateInput.value) {
@@ -3452,15 +3345,41 @@
       }
     };
 
-    // Visual Hotspot Mapping Modal
+    // Upgraded Visual Hotspot Mapping Modal (Large Zoomable Canvas + Auto-Detect + Drag-Move + 8-Handle Resize)
+    let epMapZoom = 100;
+    let epMapSelectedIdx = -1;
+    let epMapAction = null; // { type: 'draw'|'move'|'resize', dir?, idx?, startX, startY, orig? }
+
+    function applyEpMapZoom() {
+      const wrap = document.getElementById('epMapCanvasWrap');
+      const lbl = document.getElementById('epMapZoomLabel');
+      if (wrap) {
+        wrap.style.width = epMapZoom + '%';
+        wrap.style.maxWidth = epMapZoom > 100 ? 'none' : '1200px';
+      }
+      if (lbl) lbl.textContent = epMapZoom + '%';
+    }
+
+    document.getElementById('btnEpMapZoomIn').onclick = () => {
+      epMapZoom = Math.min(220, epMapZoom + 25);
+      applyEpMapZoom();
+    };
+    document.getElementById('btnEpMapZoomOut').onclick = () => {
+      epMapZoom = Math.max(60, epMapZoom - 25);
+      applyEpMapZoom();
+    };
+
     function openEpHotspotModal(pageIdx) {
       const page = epDraftPages[pageIdx];
       if (!page) return;
       epMapPageIndex = pageIdx;
+      epMapSelectedIdx = -1;
+      epMapZoom = 100;
       epMapTempHotspots = JSON.parse(JSON.stringify(Array.isArray(page.hotspots) ? page.hotspots : []));
       document.getElementById('epMapTitle').textContent = 'পাতা ' + (pageIdx + 1) + ' — ম্যাপিং / হটসপট এডিটর';
       document.getElementById('epMapImg').src = page.imageUrl;
       document.getElementById('epHotspotModal').classList.remove('hidden');
+      applyEpMapZoom();
       renderEpMapHotspots();
     }
 
@@ -3470,22 +3389,63 @@
       const cnt = document.getElementById('epMapListCount');
       if (cnt) cnt.textContent = String(epMapTempHotspots.length);
 
-      layer.innerHTML = epMapTempHotspots.map((h, i) =>
-        '<div style="position:absolute;left:' + h.x + '%;top:' + h.y + '%;width:' + h.width + '%;height:' + h.height + '%;border:2px solid #dc2626;background:rgba(220,38,38,0.12);box-sizing:border-box;">' +
-        '<span style="position:absolute;top:0;left:0;background:#dc2626;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;">' + (i + 1) + '</span></div>'
-      ).join('');
+      const handles = [
+        ['nw', 'top:-6px;left:-6px;cursor:nwse-resize;'],
+        ['n', 'top:-6px;left:50%;transform:translateX(-50%);cursor:ns-resize;'],
+        ['ne', 'top:-6px;right:-6px;cursor:nesw-resize;'],
+        ['e', 'top:50%;right:-6px;transform:translateY(-50%);cursor:ew-resize;'],
+        ['se', 'bottom:-6px;right:-6px;cursor:nwse-resize;'],
+        ['s', 'bottom:-6px;left:50%;transform:translateX(-50%);cursor:ns-resize;'],
+        ['sw', 'bottom:-6px;left:-6px;cursor:nesw-resize;'],
+        ['w', 'top:50%;left:-6px;transform:translateY(-50%);cursor:ew-resize;']
+      ];
 
-      list.innerHTML = epMapTempHotspots.map((h, i) =>
-        '<div style="border:1px solid #e5e5e5;padding:8px;border-radius:6px;background:#fafafa;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-        '<strong style="font-size:12px;">#' + (i + 1) + ' (' + Math.round(h.width) + '%×' + Math.round(h.height) + '%)</strong>' +
-        '<button type="button" class="btn btn-sm btn-red" data-del-ephs="' + i + '">মুছুন</button></div>' +
-        '<input type="text" data-title-ephs="' + i + '" value="' + esc(h.title || '') + '" placeholder="সংবাদের শিরোনাম (ঐচ্ছিক)" style="width:100%;font-size:12px;padding:5px 8px;" /></div>'
-      ).join('') || '<p style="font-size:12px;color:#6b7280;margin:0;">ছবির ওপর মাউস/আঙুল টেনে বক্স তৈরি করুন।</p>';
+      layer.innerHTML = epMapTempHotspots.map((h, i) => {
+        const isSel = i === epMapSelectedIdx;
+        const borderCol = isSel ? '#2563eb' : '#dc2626';
+        const bgCol = isSel ? 'rgba(37,99,235,0.16)' : 'rgba(220,38,38,0.10)';
+        const hHtml = isSel
+          ? handles.map(([dir, st]) =>
+              '<div data-hs-handle="' + dir + '" data-hs-idx="' + i + '" style="position:absolute;width:12px;height:12px;border-radius:3px;background:#2563eb;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);' + st + '"></div>'
+            ).join('')
+          : '';
+        return '<div data-hs-box="' + i + '" style="position:absolute;left:' + h.x + '%;top:' + h.y + '%;width:' + h.width + '%;height:' + h.height + '%;border:2px solid ' + borderCol + ';background:' + bgCol + ';box-sizing:border-box;cursor:move;touch-action:none;">' +
+          '<span style="position:absolute;top:0;left:0;background:' + borderCol + ';color:#fff;font-size:11px;font-weight:700;padding:1px 6px;pointer-events:none;">' + (i + 1) + '</span>' +
+          hHtml + '</div>';
+      }).join('');
 
+      list.innerHTML = epMapTempHotspots.map((h, i) => {
+        const isSel = i === epMapSelectedIdx;
+        return '<div data-hs-card="' + i + '" style="border:2px solid ' + (isSel ? '#2563eb' : '#e5e5e5') + ';padding:8px;border-radius:8px;background:' + (isSel ? '#eff6ff' : '#fafafa') + ';cursor:pointer;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<strong style="font-size:12px;color:' + (isSel ? '#1d4ed8' : '#111') + ';">#' + (i + 1) + ' (' + Math.round(h.width) + '%×' + Math.round(h.height) + '%)</strong>' +
+          '<button type="button" class="btn btn-sm btn-red" data-del-ephs="' + i + '">মুছুন</button></div>' +
+          '<input type="text" data-title-ephs="' + i + '" value="' + esc(h.title || '') + '" placeholder="সংবাদের শিরোনাম (ঐচ্ছিক)" style="width:100%;font-size:12px;padding:5px 8px;margin-bottom:' + (isSel ? '6px' : '0') + ';" />' +
+          (isSel ? (
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;">' +
+            '<label>X% <input type="number" step="0.5" min="0" max="98" data-num-ephs="x" data-num-idx="' + i + '" value="' + h.x + '" style="width:100%;padding:2px 4px;font-size:11px;" /></label>' +
+            '<label>Y% <input type="number" step="0.5" min="0" max="98" data-num-ephs="y" data-num-idx="' + i + '" value="' + h.y + '" style="width:100%;padding:2px 4px;font-size:11px;" /></label>' +
+            '<label>W% <input type="number" step="0.5" min="2" max="100" data-num-ephs="width" data-num-idx="' + i + '" value="' + h.width + '" style="width:100%;padding:2px 4px;font-size:11px;" /></label>' +
+            '<label>H% <input type="number" step="0.5" min="2" max="100" data-num-ephs="height" data-num-idx="' + i + '" value="' + h.height + '" style="width:100%;padding:2px 4px;font-size:11px;" /></label>' +
+            '</div>'
+          ) : '') +
+          '</div>';
+      }).join('') || '<p style="font-size:12px;color:#6b7280;margin:0;">ছবির ওপর মাউস/আঙুল টেনে বক্স তৈরি করুন অথবা উপরে <b>অটো ডিটেক্ট ম্যাপিং</b> ক্লিক করুন।</p>';
+
+      list.querySelectorAll('[data-hs-card]').forEach(c => {
+        c.onclick = (ev) => {
+          if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'BUTTON') return;
+          epMapSelectedIdx = Number(c.dataset.hsCard);
+          renderEpMapHotspots();
+        };
+      });
       list.querySelectorAll('[data-del-ephs]').forEach(b => {
-        b.onclick = () => {
-          epMapTempHotspots.splice(Number(b.dataset.delEphs), 1);
+        b.onclick = (ev) => {
+          ev.stopPropagation();
+          const delIdx = Number(b.dataset.delEphs);
+          epMapTempHotspots.splice(delIdx, 1);
+          if (epMapSelectedIdx === delIdx) epMapSelectedIdx = -1;
+          else if (epMapSelectedIdx > delIdx) epMapSelectedIdx--;
           renderEpMapHotspots();
         };
       });
@@ -3493,6 +3453,23 @@
         inp.oninput = () => {
           const idx = Number(inp.dataset.titleEphs);
           if (epMapTempHotspots[idx]) epMapTempHotspots[idx].title = inp.value;
+        };
+      });
+      list.querySelectorAll('[data-num-ephs]').forEach(inp => {
+        inp.oninput = () => {
+          const idx = Number(inp.dataset.numIdx);
+          const field = inp.dataset.numEphs;
+          const v = Number(inp.value);
+          if (!epMapTempHotspots[idx] || Number.isNaN(v)) return;
+          epMapTempHotspots[idx][field] = Number(Math.max(0, Math.min(100, v)).toFixed(2));
+          const boxEl = layer.querySelector('[data-hs-box="' + idx + '"]');
+          if (boxEl) {
+            const h = epMapTempHotspots[idx];
+            boxEl.style.left = h.x + '%';
+            boxEl.style.top = h.y + '%';
+            boxEl.style.width = h.width + '%';
+            boxEl.style.height = h.height + '%';
+          }
         };
       });
     }
@@ -3508,66 +3485,276 @@
     }
 
     mapWrap.addEventListener('pointerdown', (e) => {
+      const handleEl = e.target.closest('[data-hs-handle]');
+      const boxEl = e.target.closest('[data-hs-box]');
+      const pos = getMapRelPos(e);
+
       e.preventDefault();
-      mapWrap.setPointerCapture(e.pointerId);
-      const start = getMapRelPos(e);
-      epDragState = { startX: start.x, startY: start.y, curX: start.x, curY: start.y };
+      try { mapWrap.setPointerCapture(e.pointerId); } catch {}
+
+      if (handleEl) {
+        const idx = Number(handleEl.dataset.hsIdx);
+        epMapSelectedIdx = idx;
+        epMapAction = {
+          type: 'resize',
+          dir: handleEl.dataset.hsHandle,
+          idx,
+          startX: pos.x,
+          startY: pos.y,
+          orig: { ...epMapTempHotspots[idx] }
+        };
+        return;
+      }
+
+      if (boxEl) {
+        const idx = Number(boxEl.dataset.hsBox);
+        epMapSelectedIdx = idx;
+        epMapAction = {
+          type: 'move',
+          idx,
+          startX: pos.x,
+          startY: pos.y,
+          orig: { ...epMapTempHotspots[idx] }
+        };
+        renderEpMapHotspots();
+        return;
+      }
+
+      epMapSelectedIdx = -1;
+      epMapAction = { type: 'draw', startX: pos.x, startY: pos.y, curX: pos.x, curY: pos.y };
       drawRectEl.classList.remove('hidden');
-      drawRectEl.style.left = start.x + '%';
-      drawRectEl.style.top = start.y + '%';
+      drawRectEl.style.left = pos.x + '%';
+      drawRectEl.style.top = pos.y + '%';
       drawRectEl.style.width = '0%';
       drawRectEl.style.height = '0%';
     });
 
     mapWrap.addEventListener('pointermove', (e) => {
-      if (!epDragState) return;
-      const cur = getMapRelPos(e);
-      epDragState.curX = cur.x;
-      epDragState.curY = cur.y;
-      const x = Math.min(epDragState.startX, cur.x);
-      const y = Math.min(epDragState.startY, cur.y);
-      const w = Math.abs(cur.x - epDragState.startX);
-      const h = Math.abs(cur.y - epDragState.startY);
-      drawRectEl.style.left = x + '%';
-      drawRectEl.style.top = y + '%';
-      drawRectEl.style.width = w + '%';
-      drawRectEl.style.height = h + '%';
+      if (!epMapAction) return;
+      const pos = getMapRelPos(e);
+      const layer = document.getElementById('epMapBoxesLayer');
+
+      if (epMapAction.type === 'draw') {
+        epMapAction.curX = pos.x;
+        epMapAction.curY = pos.y;
+        const x = Math.min(epMapAction.startX, pos.x);
+        const y = Math.min(epMapAction.startY, pos.y);
+        const w = Math.abs(pos.x - epMapAction.startX);
+        const h = Math.abs(pos.y - epMapAction.startY);
+        drawRectEl.style.left = x + '%';
+        drawRectEl.style.top = y + '%';
+        drawRectEl.style.width = w + '%';
+        drawRectEl.style.height = h + '%';
+        return;
+      }
+
+      const item = epMapTempHotspots[epMapAction.idx];
+      if (!item) return;
+      const dx = pos.x - epMapAction.startX;
+      const dy = pos.y - epMapAction.startY;
+      const o = epMapAction.orig;
+
+      if (epMapAction.type === 'move') {
+        item.x = Number(Math.max(0, Math.min(100 - o.width, o.x + dx)).toFixed(2));
+        item.y = Number(Math.max(0, Math.min(100 - o.height, o.y + dy)).toFixed(2));
+      } else if (epMapAction.type === 'resize') {
+        const dir = epMapAction.dir;
+        let nx = o.x, ny = o.y, nw = o.width, nh = o.height;
+        if (dir.includes('e')) nw = Math.max(2, Math.min(100 - o.x, o.width + dx));
+        if (dir.includes('s')) nh = Math.max(2, Math.min(100 - o.y, o.height + dy));
+        if (dir.includes('w')) {
+          const right = o.x + o.width;
+          nx = Math.max(0, Math.min(right - 2, o.x + dx));
+          nw = right - nx;
+        }
+        if (dir.includes('n')) {
+          const bottom = o.y + o.height;
+          ny = Math.max(0, Math.min(bottom - 2, o.y + dy));
+          nh = bottom - ny;
+        }
+        item.x = Number(nx.toFixed(2));
+        item.y = Number(ny.toFixed(2));
+        item.width = Number(nw.toFixed(2));
+        item.height = Number(nh.toFixed(2));
+      }
+
+      const liveBox = layer.querySelector('[data-hs-box="' + epMapAction.idx + '"]');
+      if (liveBox) {
+        liveBox.style.left = item.x + '%';
+        liveBox.style.top = item.y + '%';
+        liveBox.style.width = item.width + '%';
+        liveBox.style.height = item.height + '%';
+      }
     });
 
-    function finishEpDrag() {
-      if (!epDragState) return;
-      const x = Math.min(epDragState.startX, epDragState.curX);
-      const y = Math.min(epDragState.startY, epDragState.curY);
-      const w = Math.abs(epDragState.curX - epDragState.startX);
-      const h = Math.abs(epDragState.curY - epDragState.startY);
-      epDragState = null;
-      drawRectEl.classList.add('hidden');
-      if (w >= 2 && h >= 2 && epMapTempHotspots.length < 40) {
-        epMapTempHotspots.push({
-          id: 'hs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          title: '',
-          x: Number(x.toFixed(2)),
-          y: Number(y.toFixed(2)),
-          width: Number(w.toFixed(2)),
-          height: Number(h.toFixed(2))
-        });
-        renderEpMapHotspots();
+    function finishEpAction() {
+      if (!epMapAction) return;
+      const act = epMapAction;
+      epMapAction = null;
+
+      if (act.type === 'draw') {
+        const x = Math.min(act.startX, act.curX);
+        const y = Math.min(act.startY, act.curY);
+        const w = Math.abs(act.curX - act.startX);
+        const h = Math.abs(act.curY - act.startY);
+        drawRectEl.classList.add('hidden');
+        if (w >= 2 && h >= 2 && epMapTempHotspots.length < 40) {
+          epMapTempHotspots.push({
+            id: 'hs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            title: '',
+            x: Number(x.toFixed(2)),
+            y: Number(y.toFixed(2)),
+            width: Number(w.toFixed(2)),
+            height: Number(h.toFixed(2))
+          });
+          epMapSelectedIdx = epMapTempHotspots.length - 1;
+        }
       }
+      renderEpMapHotspots();
     }
 
-    mapWrap.addEventListener('pointerup', finishEpDrag);
-    mapWrap.addEventListener('pointercancel', finishEpDrag);
+    mapWrap.addEventListener('pointerup', finishEpAction);
+    mapWrap.addEventListener('pointercancel', finishEpAction);
+
+    // Auto-Detect Article Blocks using Canvas Connected-Region Analysis
+    document.getElementById('btnEpMapAuto').onclick = async () => {
+      const page = epDraftPages[epMapPageIndex];
+      if (!page || !page.imageUrl) return;
+      const btn = document.getElementById('btnEpMapAuto');
+      btn.disabled = true;
+      btn.textContent = 'শনাক্ত হচ্ছে...';
+      try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = () => reject(new Error('CORS_OR_LOAD_FAIL'));
+          img.src = page.imageUrl + (page.imageUrl.includes('?') ? '&' : '?') + '_cors=' + Date.now();
+        });
+
+        const cw = 320;
+        const ch = Math.max(180, Math.round((img.naturalHeight / img.naturalWidth) * cw));
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, cw, ch);
+        const data = ctx.getImageData(0, 0, cw, ch).data;
+
+        // Build binary content mask on coarse grid (4x4 cell blocks) to bridge letters into columns/articles
+        const cell = 4;
+        const gw = Math.ceil(cw / cell);
+        const gh = Math.ceil(ch / cell);
+        const grid = new Uint8Array(gw * gh);
+
+        for (let gy = 0; gy < gh; gy++) {
+          for (let gx = 0; gx < gw; gx++) {
+            let dark = 0;
+            let samples = 0;
+            for (let y = gy * cell; y < Math.min(ch, (gy + 1) * cell); y++) {
+              for (let x = gx * cell; x < Math.min(cw, (gx + 1) * cell); x++) {
+                const idx = (y * cw + x) * 4;
+                const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+                if (lum < 218) dark++;
+                samples++;
+              }
+            }
+            if (samples > 0 && dark / samples > 0.14) grid[gy * gw + gx] = 1;
+          }
+        }
+
+        // Mild horizontal & vertical dilation (1 cell) so headlines attach to their body paragraphs
+        const dilated = new Uint8Array(gw * gh);
+        for (let gy = 0; gy < gh; gy++) {
+          for (let gx = 0; gx < gw; gx++) {
+            let hit = 0;
+            for (let dy = -1; dy <= 1 && !hit; dy++) {
+              for (let dx = -1; dx <= 1 && !hit; dx++) {
+                const ny = gy + dy, nx = gx + dx;
+                if (ny >= 0 && ny < gh && nx >= 0 && nx < gw && grid[ny * gw + nx]) hit = 1;
+              }
+            }
+            dilated[gy * gw + gx] = hit;
+          }
+        }
+
+        // BFS connected components
+        const visited = new Uint8Array(gw * gh);
+        const boxes = [];
+        for (let gy = 0; gy < gh; gy++) {
+          for (let gx = 0; gx < gw; gx++) {
+            const start = gy * gw + gx;
+            if (!dilated[start] || visited[start]) continue;
+            const queue = [start];
+            visited[start] = 1;
+            let minX = gx, maxX = gx, minY = gy, maxY = gy, area = 0;
+            while (queue.length) {
+              const cur = queue.pop();
+              const cy = Math.floor(cur / gw);
+              const cx = cur % gw;
+              area++;
+              if (cx < minX) minX = cx;
+              if (cx > maxX) maxX = cx;
+              if (cy < minY) minY = cy;
+              if (cy > maxY) maxY = cy;
+              const nbs = [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]];
+              for (const [nx, ny] of nbs) {
+                if (nx >= 0 && nx < gw && ny >= 0 && ny < gh) {
+                  const ni = ny * gw + nx;
+                  if (dilated[ni] && !visited[ni]) {
+                    visited[ni] = 1;
+                    queue.push(ni);
+                  }
+                }
+              }
+            }
+            const xPct = (minX / gw) * 100;
+            const yPct = (minY / gh) * 100;
+            const wPct = ((maxX - minX + 1) / gw) * 100;
+            const hPct = ((maxY - minY + 1) / gh) * 100;
+            // Filter out tiny specks and full-page border wrappers
+            if (wPct >= 10 && hPct >= 7 && wPct * hPct >= 120 && !(wPct > 94 && hPct > 94) && area >= 22) {
+              boxes.push({
+                id: 'hs_auto_' + Date.now() + '_' + boxes.length,
+                title: '',
+                x: Number(Math.max(0, xPct - 0.5).toFixed(2)),
+                y: Number(Math.max(0, yPct - 0.5).toFixed(2)),
+                width: Number(Math.min(100 - Math.max(0, xPct - 0.5), wPct + 1).toFixed(2)),
+                height: Number(Math.min(100 - Math.max(0, yPct - 0.5), hPct + 1).toFixed(2))
+              });
+            }
+          }
+        }
+
+        boxes.sort((a, b) => (Math.floor(a.y / 12) - Math.floor(b.y / 12)) || (a.x - b.x));
+        if (boxes.length === 0) {
+          toast('স্বয়ংক্রিয়ভাবে কোনো আলাদা ব্লক পাওয়া যায়নি। মাউস/আঙুল টেনে ম্যানুয়ালি বক্স আঁকুন।');
+        } else {
+          epMapTempHotspots = boxes.slice(0, 35);
+          epMapSelectedIdx = 0;
+          renderEpMapHotspots();
+          toast('মোট ' + epMapTempHotspots.length + ' টি অংশ অটো ডিটেক্ট হয়েছে! প্রয়োজনমতো ড্র্যাগ ও সাইজ অ্যাডজাস্ট করুন।');
+        }
+      } catch {
+        toast('এই ছবির হোস্ট CORS অনুমোদন দেয় না—অনুগ্রহ করে ImgBB আপলোডকৃত ছবি ব্যবহার করুন অথবা ম্যানুয়ালি বক্স আঁকুন।');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ অটো ডিটেক্ট ম্যাপিং';
+      }
+    };
 
     document.getElementById('btnEpMapClear').onclick = () => {
       if (!epMapTempHotspots.length) return;
       if (!confirm('এই পাতার সকল হটসপট মুছে ফেলবেন?')) return;
       epMapTempHotspots = [];
+      epMapSelectedIdx = -1;
       renderEpMapHotspots();
     };
 
     document.getElementById('btnEpMapClose').onclick = () => {
       document.getElementById('epHotspotModal').classList.add('hidden');
       epMapPageIndex = -1;
+      epMapSelectedIdx = -1;
     };
 
     document.getElementById('btnEpMapSave').onclick = () => {
@@ -3578,6 +3765,7 @@
       }
       document.getElementById('epHotspotModal').classList.add('hidden');
       epMapPageIndex = -1;
+      epMapSelectedIdx = -1;
     };
   </script>
 </body>
