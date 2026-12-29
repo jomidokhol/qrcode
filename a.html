@@ -288,6 +288,7 @@
       <button class="nav-btn" data-tab="ads">Adsterra Ads</button>
       <button class="nav-btn" data-tab="homepage">Homepage &amp; Hero</button>
       <button class="nav-btn" data-tab="settings">Site, Logo &amp; SEO</button>
+      <button class="nav-btn" data-tab="contact">যোগাযোগ (Contact)</button>
       <button class="nav-btn" data-tab="social">Social Media</button>
       <button class="nav-btn" data-tab="users">User &amp; Role Control</button>
     </aside>
@@ -619,7 +620,7 @@
               <label style="display:inline-flex;align-items:center;gap:10px;margin:0;font-weight:700;font-size:14px;color:#991b1b;cursor:pointer;">
                 <input type="checkbox" id="atEnabled" style="width:18px;height:18px;" /> সাইটে অ্যাডস্ট্রা বিজ্ঞাপন চালু রাখুন (Master ON/OFF)
               </label>
-              <span style="font-size:11px;color:#7f1d1d;">স্ক্রিপ্ট বসিয়ে সংরক্ষণ করলেই সাইটের বিভিন্ন জায়গায় স্বয়ংক্রিয়ভাবে বিজ্ঞাপন চালু হবে।</span>
+              <span style="font-size:11px;color:#7f1d1d;">স্ক্রিপ্ট বা লিংক ছাড়া কোনো অ্যাড চালু থাকলেও সাইটে খালি বক্স দেখাবে না — সম্পূর্ণ হাইড থাকবে।</span>
             </div>
 
             <!-- 1. Smartlink -->
@@ -671,16 +672,44 @@
             </div>
 
             <!-- 4. Extra Display Banner (Optional) -->
-            <div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:18px;background:#fafafa;">
+            <div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:16px;background:#fafafa;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
                 <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14px;cursor:pointer;">
-                  <input type="checkbox" id="atBnEnabled" /> ৪. অতিরিক্ত Display Banner স্ক্রিপ্ট (ঐচ্ছিক 300×250 / 728×90)
+                  <input type="checkbox" id="atBnEnabled" /> ৪. Display Banner স্ক্রিপ্ট (300×250 / 728×90)
                   <button type="button" class="info-btn" data-info="at-banner" title="নির্দেশিকা">i</button>
                 </label>
               </div>
               <div class="form-row" style="margin-bottom:0;">
-                <label>অতিরিক্ত ব্যানার কোড (নিউজ গ্রিড ও আর্টিকেলের মাঝখানে অটোমেটিক বসবে)</label>
+                <label>ব্যানার কোড (নিউজ গ্রিড ও আর্টিকেলের মাঝখানে অটোমেটিক বসবে)</label>
                 <textarea id="atBnScript" maxlength="8000" style="min-height:95px;font-family:monospace;font-size:12px;" placeholder="<script type='text/javascript'>atOptions = { ... };</script>"></textarea>
+              </div>
+            </div>
+
+            <!-- 5. Banner (468x60) -->
+            <div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:16px;background:#fafafa;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14px;cursor:pointer;">
+                  <input type="checkbox" id="atBn468Enabled" /> ৫. Banner (468×60) স্ক্রিপ্ট
+                  <button type="button" class="info-btn" data-info="at-banner468" title="নির্দেশিকা">i</button>
+                </label>
+              </div>
+              <div class="form-row" style="margin-bottom:0;">
+                <label>Adsterra 468×60 ব্যানার কোড (হোম মার্কিউয়ের নিচে ও আর্টিকেল পেজের হরাইজন্টাল স্লটে বসবে)</label>
+                <textarea id="atBn468Script" maxlength="8000" style="min-height:95px;font-family:monospace;font-size:12px;" placeholder="<script type='text/javascript'>atOptions = { 'width': 468, 'height': 60, ... };</script>"></textarea>
+              </div>
+            </div>
+
+            <!-- 6. Popunder -->
+            <div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin-bottom:18px;background:#fafafa;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:14px;cursor:pointer;">
+                  <input type="checkbox" id="atPopEnabled" /> ৬. Popunder স্ক্রিপ্ট
+                  <button type="button" class="info-btn" data-info="at-popunder" title="নির্দেশিকা">i</button>
+                </label>
+              </div>
+              <div class="form-row" style="margin-bottom:0;">
+                <label>Adsterra Popunder &lt;script&gt; কোডটি এখানে পেস্ট করুন (স্ক্রিপ্ট না থাকলে চালু হবে না)</label>
+                <textarea id="atPopScript" maxlength="8000" style="min-height:95px;font-family:monospace;font-size:12px;" placeholder="<script type='text/javascript' src='//pl....js'></script>"></textarea>
               </div>
             </div>
 
@@ -917,6 +946,66 @@
         </div>
       </div>
 
+      <!-- CONTACT & ABOUT TAB -->
+      <section id="tab-contact" class="tab-panel hidden">
+        <h2>যোগাযোগ ও আমাদের সম্পর্কে (Contact &amp; About Us)</h2>
+        <div class="card">
+          <form id="contactForm">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:#fafafa;border:1px solid #e5e5e5;border-radius:8px;margin-bottom:16px;">
+              <div>
+                <strong style="font-size:14px;">কন্টাক্ট পেজ চালু রাখুন (/contact)</strong>
+                <div style="font-size:12px;color:#525252;">চালু থাকলে ফুটারে যোগাযোগ লিংক এবং পাবলিক পেজে ঠিকানা ও গুগল ম্যাপ দেখাবে।</div>
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="ctEnabled" style="width:18px;height:18px;" />
+                <span>সক্রিয়</span>
+              </label>
+            </div>
+            <div class="grid-2">
+              <div class="form-row">
+                <label>পেজ শিরোনাম (যেমন: যোগাযোগ ও আমাদের সম্পর্কে)</label>
+                <input type="text" id="ctPageTitle" maxlength="120" placeholder="যোগাযোগ ও আমাদের সম্পর্কে" />
+              </div>
+              <div class="form-row">
+                <label>অফিস সময় (ঐচ্ছিক)</label>
+                <input type="text" id="ctOfficeHours" maxlength="160" placeholder="শনি - বৃহঃ, সকাল ৯টা - রাত ৯টা" />
+              </div>
+              <div class="form-row">
+                <label>যোগাযোগ নাম্বার (ফোন)</label>
+                <input type="text" id="ctPhone" maxlength="80" placeholder="+880 17XX-XXXXXX" />
+              </div>
+              <div class="form-row">
+                <label>ইমেইল ঠিকানা</label>
+                <input type="email" id="ctEmail" maxlength="160" placeholder="contact@example.com" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label>ঠিকানা (Address)</label>
+              <textarea id="ctAddress" maxlength="300" style="min-height:70px;" placeholder="বাড়ি/রোড নং, এলাকা, উপজেলা, জেলা"></textarea>
+            </div>
+            <div class="form-row">
+              <label>আমাদের সম্পর্কে (About Us — ঐচ্ছিক)</label>
+              <textarea id="ctAboutText" maxlength="2000" style="min-height:105px;" placeholder="আপনার সংবাদ মাধ্যম সম্পর্কে সংক্ষিপ্ত বিবরণ লিখুন..."></textarea>
+            </div>
+            <div class="form-row">
+              <label>গুগল লাইভ লোকেশন ম্যাপ (Embed কোড / Google Maps লিংক / স্থানের নাম)</label>
+              <textarea id="ctMapInput" maxlength="2000" style="min-height:76px;" placeholder="গুগল ম্যাপের iframe এমবেড কোড, ম্যাপ লিংক, অক্ষাংশ-দ্রাঘিমাংশ (24.18, 88.97) অথবা সরাসরি ঠিকানা লিখুন"></textarea>
+              <div style="font-size:12px;color:#525252;margin-top:4px;">টিপস: Google Maps খুলে জায়গা সিলেক্ট করুন → Share → Embed a map → Copy HTML করে এখানে পেস্ট করলে হুবহু লাইভ ম্যাপ দেখাবে। ফাঁকা রাখলে ঠিকানা থেকেই অটো ম্যাপ তৈরি হবে।</div>
+            </div>
+            <div id="ctMapPreviewWrap" style="margin:12px 0 16px;display:none;">
+              <div style="font-size:12px;font-weight:700;margin-bottom:6px;">ম্যাপ প্রিভিউ:</div>
+              <div style="width:100%;height:260px;border:1px solid #e5e5e5;border-radius:8px;overflow:hidden;background:#f5f5f5;">
+                <iframe id="ctMapPreviewFrame" style="width:100%;height:100%;border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="submit" id="btnSaveContact" class="btn btn-red">যোগাযোগের তথ্য সংরক্ষণ করুন</button>
+              <button type="button" id="btnPreviewContactMap" class="btn btn-outline">ম্যাপ প্রিভিউ দেখুন</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
       <!-- SITE SETTINGS TAB -->
       <section id="tab-settings" class="tab-panel hidden">
         <h2>Site Branding, Logo &amp; Meta Settings</h2>
@@ -1138,7 +1227,21 @@
         nativeBannerEnabled: false,
         nativeBannerScript: '',
         bannerEnabled: false,
-        bannerScript: ''
+        bannerScript: '',
+        banner468Enabled: false,
+        banner468Script: '',
+        popunderEnabled: false,
+        popunderScript: ''
+      },
+      contact: {
+        enabled: true,
+        pageTitle: '',
+        aboutText: '',
+        address: '',
+        phone: '',
+        email: '',
+        officeHours: '',
+        mapEmbedInput: ''
       },
       visitors: [],
       subscribers: [],
@@ -1226,6 +1329,7 @@
           ads: 'অ্যাডস্ট্রা বিজ্ঞাপন',
           homepage: 'হোমপেজ লেআউট',
           settings: 'সাইট, লোগো ও এসইও',
+          contact: 'যোগাযোগ ও ম্যাপ',
           social: 'সোশ্যাল মিডিয়া',
           users: 'ব্যবহারকারী ও রোল'
         },
@@ -1239,6 +1343,7 @@
           'tab-ads': 'অ্যাডস্ট্রা (Adsterra) বিজ্ঞাপন ইন্টিগ্রেশন',
           'tab-homepage': 'হোমপেজ কাস্টমাইজেশন ও লেআউট',
           'tab-settings': 'সাইট ব্র্যান্ডিং, লোগো, ImgBB ও মেটা সেটিংস',
+          'tab-contact': 'যোগাযোগ ও আমাদের সম্পর্কে (Contact & About Us)',
           'tab-social': 'সোশ্যাল মিডিয়া চ্যানেল',
           'tab-users': 'ব্যবহারকারী, আইপি ও রোল কন্ট্রোল'
         },
@@ -1280,6 +1385,7 @@
           ads: 'Adsterra Ads',
           homepage: 'Homepage Layout',
           settings: 'Site, Logo & SEO',
+          contact: 'Contact & Map',
           social: 'Social Media',
           users: 'User & Role Control'
         },
@@ -1293,6 +1399,7 @@
           'tab-ads': 'Adsterra Script Integration',
           'tab-homepage': 'Homepage Customization & Layout',
           'tab-settings': 'Site Branding, Logo & Meta Settings',
+          'tab-contact': 'Contact & About Us Page',
           'tab-social': 'Social Media Channels',
           'tab-users': 'User, IP & Role Control'
         },
@@ -1804,9 +1911,10 @@
     });
 
     async function loadAllData() {
-      const [setSnap, atSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, visSnap, notifSnap, usrSnap, admSnap, invSnap, epCatSnap, epEdSnap] = await Promise.all([
+      const [setSnap, atSnap, ctSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, visSnap, notifSnap, usrSnap, admSnap, invSnap, epCatSnap, epEdSnap] = await Promise.all([
         getDoc(doc(db, 'settings', 'site')),
         getDoc(doc(db, 'settings', 'adsterra')).catch(() => null),
+        getDoc(doc(db, 'settings', 'contact')).catch(() => null),
         getDoc(doc(db, 'meta', 'admin_integrations')).catch(() => null),
         getDocs(query(collection(db, 'divisions'), limit(50))),
         getDocs(query(collection(db, 'categories'), limit(100))),
@@ -1828,6 +1936,9 @@
       }
       if (atSnap && atSnap.exists()) {
         state.adsterra = { ...state.adsterra, ...atSnap.data() };
+      }
+      if (ctSnap && ctSnap.exists()) {
+        state.contact = { ...state.contact, ...ctSnap.data() };
       }
       if (intSnap && intSnap.exists()) {
         const keyVal = intSnap.data()?.imgbbApiKey || '';
@@ -1860,6 +1971,7 @@
       renderMarquee();
       renderEpaperAll();
       renderAdsterraForm();
+      renderContactForm();
       renderSettingsForms();
       renderSocial();
       renderUsers();
@@ -2607,8 +2719,16 @@
         html: '<p style="margin:0;line-height:1.6;">Adsterra ড্যাশবোর্ডে <strong>Native Banner</strong> তৈরি করে পাওয়া সম্পূর্ণ কোড (<code>&lt;script&gt;</code> এবং <code>&lt;div id="container-..."&gt;</code>) বক্সে পেস্ট করুন। এটি নিউজ ফিড, মার্কিউয়ের নিচে, আর্টিকেল এবং ফুটারের ওপরে অটোমেটিক বসে যাবে।</p>'
       },
       'at-banner': {
-        title: 'অতিরিক্ত Display Banner নির্দেশিকা',
-        html: '<p style="margin:0;line-height:1.6;">ঐচ্ছিকভাবে 300×250 বা 728×90 সাইজের Adsterra ব্যানার স্ক্রিপ্ট এখানে বসাতে পারেন। নিউজ কার্ডের মাঝখানে ও আর্টিকেল পেজের অতিরিক্ত স্লটে এটি স্বয়ংক্রিয়ভাবে দেখাবে।</p>'
+        title: 'Display Banner নির্দেশিকা',
+        html: '<p style="margin:0;line-height:1.6;">ঐচ্ছিকভাবে 300×250 বা 728×90 সাইজের Adsterra ব্যানার স্ক্রিপ্ট এখানে বসাতে পারেন। নিউজ কার্ডের মাঝখানে ও আর্টিকেল পেজের অতিরিক্ত স্লটে এটি স্বয়ংক্রিয়ভাবে দেখাবে। স্ক্রিপ্ট ফাঁকা থাকলে বক্স দেখাবে না।</p>'
+      },
+      'at-banner468': {
+        title: 'Banner (468×60) নির্দেশিকা',
+        html: '<p style="margin:0;line-height:1.6;">Adsterra ড্যাশবোর্ড থেকে পাওয়া <strong>468×60</strong> ব্যানারের সম্পূর্ণ <code>&lt;script&gt;</code> কোড এখানে পেস্ট করুন। এটি হোমপেজের মার্কিউয়ের নিচে ও আর্টিকেল পেজের হরাইজন্টাল স্লটে মাঝখানে দেখাবে। স্ক্রিপ্ট না থাকলে স্লট সম্পূর্ণ হাইড থাকবে।</p>'
+      },
+      'at-popunder': {
+        title: 'Popunder নির্দেশিকা',
+        html: '<p style="margin:0;line-height:1.6;">Adsterra থেকে পাওয়া <strong>Popunder</strong>-এর সম্পূর্ণ <code>&lt;script&gt;...&lt;/script&gt;</code> কোড এখানে পেস্ট করুন। এটি সব পাবলিক পেজে স্বয়ংক্রিয়ভাবে লোড হবে। কোড ফাঁকা থাকলে কোনো স্ক্রিপ্ট লোড হবে না।</p>'
       }
     };
 
@@ -2640,6 +2760,10 @@
       if (byId('atNbScript')) byId('atNbScript').value = a.nativeBannerScript || '';
       if (byId('atBnEnabled')) byId('atBnEnabled').checked = Boolean(a.bannerEnabled);
       if (byId('atBnScript')) byId('atBnScript').value = a.bannerScript || '';
+      if (byId('atBn468Enabled')) byId('atBn468Enabled').checked = Boolean(a.banner468Enabled);
+      if (byId('atBn468Script')) byId('atBn468Script').value = a.banner468Script || '';
+      if (byId('atPopEnabled')) byId('atPopEnabled').checked = Boolean(a.popunderEnabled);
+      if (byId('atPopScript')) byId('atPopScript').value = a.popunderScript || '';
     }
 
     document.getElementById('adsterraForm').onsubmit = async (e) => {
@@ -2660,6 +2784,10 @@
           nativeBannerScript: document.getElementById('atNbScript').value.trim().slice(0, 8000),
           bannerEnabled: document.getElementById('atBnEnabled').checked,
           bannerScript: document.getElementById('atBnScript').value.trim().slice(0, 8000),
+          banner468Enabled: document.getElementById('atBn468Enabled').checked,
+          banner468Script: document.getElementById('atBn468Script').value.trim().slice(0, 8000),
+          popunderEnabled: document.getElementById('atPopEnabled').checked,
+          popunderScript: document.getElementById('atPopScript').value.trim().slice(0, 8000),
           updatedAt: serverTimestamp(),
           updatedBy: state.user.uid
         };
@@ -2673,6 +2801,114 @@
         saveBtn.textContent = 'অ্যাডস্ট্রা সেটিংস সংরক্ষণ করুন';
       }
     };
+
+    // Contact & About Us Render, Live Map Preview & Save
+    function buildAdminMapPreviewUrl(rawInput, fallbackAddr) {
+      const input = String(rawInput || '').trim();
+      const srcMatch = input.match(/src\s*=\s*["']([^"']+)["']/i);
+      const candidate = srcMatch && srcMatch[1] ? srcMatch[1].trim() : input;
+      if (candidate) {
+        if (/^https?:\/\//i.test(candidate)) {
+          try {
+            const parsed = new URL(candidate);
+            const host = parsed.hostname.toLowerCase();
+            if ((host.includes('google.') || host === 'maps.google.com') && (parsed.pathname.startsWith('/maps/embed') || parsed.searchParams.get('output') === 'embed')) {
+              return parsed.toString();
+            }
+            const coordMatch = parsed.pathname.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+            if (coordMatch) {
+              return 'https://maps.google.com/maps?q=' + encodeURIComponent(coordMatch[1] + ',' + coordMatch[2]) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
+            }
+            const qParam = parsed.searchParams.get('q') || parsed.searchParams.get('query');
+            if (qParam) {
+              return 'https://maps.google.com/maps?q=' + encodeURIComponent(qParam) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
+            }
+            const placeMatch = parsed.pathname.match(/\/maps\/place\/([^/]+)/i);
+            if (placeMatch && placeMatch[1]) {
+              return 'https://maps.google.com/maps?q=' + encodeURIComponent(decodeURIComponent(placeMatch[1].replace(/\+/g, ' '))) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
+            }
+          } catch {}
+        } else {
+          return 'https://maps.google.com/maps?q=' + encodeURIComponent(candidate) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
+        }
+      }
+      const addr = String(fallbackAddr || '').trim();
+      return addr ? 'https://maps.google.com/maps?q=' + encodeURIComponent(addr) + '&t=&z=15&ie=UTF8&iwloc=&output=embed' : '';
+    }
+
+    function updateAdminContactMapPreview() {
+      const mapInput = document.getElementById('ctMapInput')?.value || '';
+      const addr = document.getElementById('ctAddress')?.value || '';
+      const wrap = document.getElementById('ctMapPreviewWrap');
+      const frame = document.getElementById('ctMapPreviewFrame');
+      if (!wrap || !frame) return;
+      const url = buildAdminMapPreviewUrl(mapInput, addr);
+      if (url) {
+        frame.src = url;
+        wrap.style.display = 'block';
+      } else {
+        frame.src = '';
+        wrap.style.display = 'none';
+      }
+    }
+
+    function renderContactForm() {
+      const c = state.contact || {};
+      const byId = (id) => document.getElementById(id);
+      if (byId('ctEnabled')) byId('ctEnabled').checked = c.enabled !== false;
+      if (byId('ctPageTitle')) byId('ctPageTitle').value = c.pageTitle || '';
+      if (byId('ctOfficeHours')) byId('ctOfficeHours').value = c.officeHours || '';
+      if (byId('ctPhone')) byId('ctPhone').value = c.phone || '';
+      if (byId('ctEmail')) byId('ctEmail').value = c.email || '';
+      if (byId('ctAddress')) byId('ctAddress').value = c.address || '';
+      if (byId('ctAboutText')) byId('ctAboutText').value = c.aboutText || '';
+      if (byId('ctMapInput')) byId('ctMapInput').value = c.mapEmbedInput || '';
+      updateAdminContactMapPreview();
+    }
+
+    const previewMapBtn = document.getElementById('btnPreviewContactMap');
+    if (previewMapBtn) {
+      previewMapBtn.onclick = () => {
+        updateAdminContactMapPreview();
+        const wrap = document.getElementById('ctMapPreviewWrap');
+        if (wrap && wrap.style.display === 'none') {
+          toast('প্রিভিউ দেখতে ঠিকানা অথবা গুগল ম্যাপ লিংক লিখুন।');
+        }
+      };
+    }
+
+    const contactFormEl = document.getElementById('contactForm');
+    if (contactFormEl) {
+      contactFormEl.onsubmit = async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById('btnSaveContact');
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'সংরক্ষণ হচ্ছে...';
+        try {
+          const payload = {
+            enabled: document.getElementById('ctEnabled').checked,
+            pageTitle: document.getElementById('ctPageTitle').value.trim().slice(0, 120),
+            aboutText: document.getElementById('ctAboutText').value.trim().slice(0, 2000),
+            address: document.getElementById('ctAddress').value.trim().slice(0, 300),
+            phone: document.getElementById('ctPhone').value.trim().slice(0, 80),
+            email: document.getElementById('ctEmail').value.trim().slice(0, 160),
+            officeHours: document.getElementById('ctOfficeHours').value.trim().slice(0, 160),
+            mapEmbedInput: document.getElementById('ctMapInput').value.trim().slice(0, 2000),
+            updatedAt: serverTimestamp(),
+            updatedBy: state.user.uid
+          };
+          await setDoc(doc(db, 'settings', 'contact'), payload);
+          state.contact = payload;
+          updateAdminContactMapPreview();
+          toast('যোগাযোগ ও ম্যাপ তথ্য সংরক্ষণ করা হয়েছে!');
+        } catch (err) {
+          toast('সংরক্ষণ ব্যর্থ: ' + (err?.message || ''));
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'যোগাযোগের তথ্য সংরক্ষণ করুন';
+        }
+      };
+    }
 
     // Settings, Hero Slides & Homepage Save Helper
     async function saveSiteSettings(partial) {
