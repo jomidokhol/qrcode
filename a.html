@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #ffffff;
@@ -283,6 +284,7 @@
       <button class="nav-btn" data-tab="reporters">Reporters Directory</button>
       <button class="nav-btn" data-tab="taxonomy">Departments &amp; Categories</button>
       <button class="nav-btn" data-tab="marquee">Marquee Ticker</button>
+      <button class="nav-btn" data-tab="epaper">পত্রিকা (E-Paper)</button>
       <button class="nav-btn" data-tab="ads">Ad Manager</button>
       <button class="nav-btn" data-tab="homepage">Homepage &amp; Hero</button>
       <button class="nav-btn" data-tab="settings">Site, Logo &amp; SEO</button>
@@ -747,8 +749,8 @@
                 <input type="number" id="hpPerPage" min="4" max="50" value="12" />
               </div>
               <div class="form-row">
-                <label>Marquee Speed (seconds)</label>
-                <input type="number" id="hpMqSpeed" min="10" max="120" value="36" />
+                <label>Marquee Speed (seconds — lower is faster)</label>
+                <input type="number" id="hpMqSpeed" min="5" max="120" value="18" />
               </div>
             </div>
             <div class="inline-checks">
@@ -786,6 +788,163 @@
           </form>
         </div>
       </section>
+
+      <!-- E-PAPER (পত্রিকা) TAB -->
+      <section id="tab-epaper" class="tab-panel hidden">
+        <h2>পত্রিকা (E-Paper) ম্যানেজমেন্ট</h2>
+
+        <!-- 1. E-Paper Page Enable & Name -->
+        <div class="card">
+          <h3 style="font-size:15px;margin:0 0 12px;">১. পত্রিকা পেজের নাম ও অন/অফ সেটিংস</h3>
+          <form id="epSettingsForm">
+            <div class="grid-2">
+              <div class="form-row">
+                <label>পত্রিকা পেজের নাম (যেমন: Lalpur News Paper)</label>
+                <input type="text" id="epName" maxlength="120" placeholder="Lalpur News Paper" />
+              </div>
+              <div class="form-row" style="display:flex;align-items:flex-end;padding-bottom:8px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:600;cursor:pointer;">
+                  <input type="checkbox" id="epEnabled" /> পত্রিকা পেজটি (/epaper) সাইটে চালু করুন
+                </label>
+              </div>
+            </div>
+            <button type="submit" class="btn">পত্রিকা সেটিংস সংরক্ষণ করুন</button>
+          </form>
+        </div>
+
+        <!-- 2. E-Paper Categories -->
+        <div class="card">
+          <h3 style="font-size:15px;margin:0 0 12px;">২. পত্রিকার ক্যাটাগরি (যেমন: আজকের পত্রিকা, বিশেষ ম্যাগাজিন, ফিচার পাতা)</h3>
+          <form id="epCatForm" style="margin-bottom:14px;">
+            <input type="hidden" id="epCatEditId" />
+            <div class="grid-2">
+              <div class="form-row">
+                <label>ক্যাটাগরির নাম *</label>
+                <input type="text" id="epCatName" required maxlength="80" placeholder="আজকের পত্রিকা" />
+              </div>
+              <div class="form-row">
+                <label>ক্রম (Order)</label>
+                <input type="number" id="epCatOrder" min="0" max="10000" value="0" />
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
+                <input type="checkbox" id="epCatActive" checked /> সক্রিয় (Active)
+              </label>
+              <button type="submit" class="btn btn-sm">ক্যাটাগরি সংরক্ষণ</button>
+              <button type="button" id="btnEpCatReset" class="btn btn-sm btn-outline">রিসেট</button>
+            </div>
+          </form>
+          <table>
+            <thead><tr><th>নাম</th><th>ক্রম</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+            <tbody id="epCatTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 3. Create / Edit E-Paper Edition -->
+        <div class="card">
+          <h3 style="font-size:15px;margin:0 0 12px;">৩. নতুন পত্রিকা তৈরি / সম্পাদনা (PDF বা ছবি আপলোড ও ম্যাপিং)</h3>
+          <form id="epEditionForm">
+            <input type="hidden" id="epEdEditId" />
+            <div class="grid-2">
+              <div class="form-row">
+                <label>পত্রিকার তারিখ *</label>
+                <input type="date" id="epEdDate" required />
+              </div>
+              <div class="form-row">
+                <label>ক্যাটাগরি *</label>
+                <select id="epEdCat" required></select>
+              </div>
+              <div class="form-row">
+                <label>সংখ্যা শিরোনাম (ঐচ্ছিক)</label>
+                <input type="text" id="epEdTitle" maxlength="160" placeholder="যেমন: ঈদ সংখ্যা বা আজকের মূল সংস্করণ" />
+              </div>
+              <div class="form-row">
+                <label>স্ট্যাটাস</label>
+                <select id="epEdStatus">
+                  <option value="published">প্রকাশিত (Published)</option>
+                  <option value="draft">ড্রাফট (Draft)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Upload PDF / Images / URL -->
+            <div style="border:1px dashed #d4d4d4;background:#fafafa;padding:14px;border-radius:8px;margin-bottom:14px;">
+              <p style="font-size:12px;color:#525252;margin:0 0 10px;">
+                <strong>পাতা যুক্ত করুন:</strong> একটি PDF ফাইল আপলোড করলে স্বয়ংক্রিয়ভাবে প্রতিটি পাতা আলাদা হয়ে আপলোড হবে। অথবা একাধিক ছবি (PNG, JPG, WEBP) কিংবা সরাসরি ইমেজ লিংক যুক্ত করতে পারেন।
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+                <label class="btn btn-sm" style="cursor:pointer;margin:0;">
+                  PDF আপলোড (Auto Detect)
+                  <input type="file" id="epPdfInput" accept="application/pdf" style="display:none;" />
+                </label>
+                <label class="btn btn-sm btn-outline" style="cursor:pointer;margin:0;">
+                  ছবি আপলোড (PNG/JPG/WEBP)
+                  <input type="file" id="epImgInput" accept="image/*" multiple style="display:none;" />
+                </label>
+              </div>
+              <div class="url-upload-row">
+                <input type="url" id="epUrlInput" placeholder="সরাসরি ইমেজ URL পেস্ট করুন (https://...)" />
+                <button type="button" id="btnEpAddUrl" class="btn btn-sm btn-outline">+ URL যুক্ত করুন</button>
+              </div>
+              <p id="epUploadProgress" style="font-size:12px;color:#dc2626;font-weight:600;margin:8px 0 0;min-height:16px;"></p>
+            </div>
+
+            <!-- Editable Page Order & Hotspot Queue -->
+            <div style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:13px;">আপলোডকৃত পাতাসমূহ (<span id="epDraftPageCount">0</span>)</strong>
+                <span style="font-size:11px;color:#6b7280;">↑ / ↓ বাটনে ক্রম সাজান এবং "ম্যাপ / হটসপট" বাটনে ক্লিক করে সংবাদের অংশ চিহ্নিত করুন।</span>
+              </div>
+              <div id="epDraftPagesList" style="display:grid;gap:8px;"></div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn" id="btnEpSaveEdition">পত্রিকা সংরক্ষণ ও প্রকাশ করুন</button>
+              <button type="button" class="btn btn-outline" id="btnEpResetEdition">নতুন / রিসেট</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 4. Published Editions List -->
+        <div class="card">
+          <h3 style="font-size:15px;margin:0 0 12px;">৪. সংরক্ষিত পত্রিকা তালিকা</h3>
+          <table>
+            <thead><tr><th>তারিখ</th><th>ক্যাটাগরি</th><th>শিরোনাম</th><th>পাতা</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
+            <tbody id="epEditionsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Visual Hotspot Mapping Modal -->
+      <div id="epHotspotModal" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.85);display:flex;flex-direction:column;">
+        <div style="background:#0a0a0a;color:#fff;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #dc2626;flex-shrink:0;">
+          <div>
+            <strong id="epMapTitle" style="font-size:15px;">পাতা ম্যাপিং / হটসপট এডিটর</strong>
+            <div style="font-size:11px;color:#a3a3a3;">ছবির ওপর মাউস বা আঙুল টেনে (drag) প্রতিটি সংবাদের চারপাশে বক্স আঁকুন।</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btnEpMapSave" class="btn btn-sm">ম্যাপিং সংরক্ষণ</button>
+            <button type="button" id="btnEpMapClose" class="btn btn-sm btn-outline" style="color:#fff;border-color:#525252;">বন্ধ করুন</button>
+          </div>
+        </div>
+        <div style="flex:1;overflow:auto;display:grid;grid-template-columns:1fr 290px;gap:16px;padding:16px;align-items:start;">
+          <div style="background:#171717;padding:12px;border-radius:8px;display:flex;justify-content:center;">
+            <div id="epMapCanvasWrap" style="position:relative;max-width:780px;width:100%;user-select:none;touch-action:none;cursor:crosshair;background:#fff;">
+              <img id="epMapImg" src="" alt="Page mapping" draggable="false" style="width:100%;height:auto;display:block;pointer-events:none;" />
+              <div id="epMapBoxesLayer" style="position:absolute;inset:0;pointer-events:none;"></div>
+              <div id="epMapDrawRect" class="hidden" style="position:absolute;border:2px dashed #dc2626;background:rgba(220,38,38,0.18);pointer-events:none;"></div>
+            </div>
+          </div>
+          <div style="background:#ffffff;color:#0a0a0a;padding:14px;border-radius:8px;max-height:calc(100vh - 100px);overflow:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:13px;">চিহ্নিত অংশ (<span id="epMapListCount">0</span>)</strong>
+              <button type="button" id="btnEpMapClear" class="btn btn-sm btn-red">সব মুছুন</button>
+            </div>
+            <div id="epMapHotspotsList" style="display:grid;gap:8px;"></div>
+          </div>
+        </div>
+      </div>
 
       <!-- SITE SETTINGS TAB -->
       <section id="tab-settings" class="tab-panel hidden">
@@ -975,7 +1134,7 @@
         metaKeywords: 'Lalpur Live, Bangladesh news',
         metaBannerUrl: '',
         showMarquee: true,
-        marqueeSpeed: 36,
+        marqueeSpeed: 18,
         homepageLayout: 'editorial-split',
         showPersonalizedFeed: true,
         articlesPerPage: 12,
@@ -986,7 +1145,9 @@
         heroSlides: [],
         liveStreamEnabled: false,
         liveStreamTitle: '',
-        liveStreamYoutubeUrl: ''
+        liveStreamYoutubeUrl: '',
+        epaperEnabled: false,
+        epaperName: ''
       },
       divisions: [],
       categories: [],
@@ -999,7 +1160,9 @@
       subscribers: [],
       users: [],
       admins: [],
-      invites: []
+      invites: [],
+      epaperCategories: [],
+      epaperEditions: []
     };
 
     function esc(v) {
@@ -1075,6 +1238,7 @@
           reporters: 'প্রতিবেদক তালিকা',
           taxonomy: 'ডিপার্টমেন্ট ও ক্যাটাগরি',
           marquee: 'ব্রেকিং নিউজ টিকার',
+          epaper: 'পত্রিকা (E-Paper)',
           ads: 'বিজ্ঞাপন ব্যবস্থাপনা',
           homepage: 'হোমপেজ লেআউট',
           settings: 'সাইট, লোগো ও এসইও',
@@ -1087,6 +1251,7 @@
           'tab-reporters': 'প্রতিবেদক ও প্রতিনিধি ডিরেক্টরি',
           'tab-taxonomy': 'ডিপার্টমেন্ট, ক্যাটাগরি ও সাব-ক্যাটাগরি',
           'tab-marquee': 'ব্রেকিং নিউজ স্ক্রলিং টিকার',
+          'tab-epaper': 'পত্রিকা (E-Paper) ম্যানেজমেন্ট',
           'tab-ads': 'বিজ্ঞাপন ব্যবস্থাপনা ও টার্গেটিং',
           'tab-homepage': 'হোমপেজ কাস্টমাইজেশন ও লেআউট',
           'tab-settings': 'সাইট ব্র্যান্ডিং, লোগো, ImgBB ও মেটা সেটিংস',
@@ -1129,6 +1294,7 @@
           reporters: 'Reporters Directory',
           taxonomy: 'Departments & Categories',
           marquee: 'Marquee Ticker',
+          epaper: 'E-Paper',
           ads: 'Ad Manager',
           homepage: 'Homepage Layout',
           settings: 'Site, Logo & SEO',
@@ -1141,6 +1307,7 @@
           'tab-reporters': 'Reporters & Correspondents Directory',
           'tab-taxonomy': 'Departments, Categories & Subcategories',
           'tab-marquee': 'Breaking News Marquee Ticker',
+          'tab-epaper': 'E-Paper Editions & Hotspot Mapping',
           'tab-ads': 'Advertisement Management & Targeting',
           'tab-homepage': 'Homepage Customization & Layout',
           'tab-settings': 'Site Branding, Logo & Meta Settings',
@@ -1657,7 +1824,7 @@
     });
 
     async function loadAllData() {
-      const [setSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, adSnap, visSnap, notifSnap, usrSnap, admSnap, invSnap] = await Promise.all([
+      const [setSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, adSnap, visSnap, notifSnap, usrSnap, admSnap, invSnap, epCatSnap, epEdSnap] = await Promise.all([
         getDoc(doc(db, 'settings', 'site')),
         getDoc(doc(db, 'meta', 'admin_integrations')).catch(() => null),
         getDocs(query(collection(db, 'divisions'), limit(50))),
@@ -1672,6 +1839,8 @@
         getDocs(query(collection(db, 'users'), limit(100))),
         getDocs(query(collection(db, 'admins'), limit(50))),
         getDocs(query(collection(db, 'admin_invites'), limit(50))),
+        getDocs(query(collection(db, 'epaper_categories'), limit(50))).catch(() => ({ docs: [] })),
+        getDocs(query(collection(db, 'epaper_editions'), limit(100))).catch(() => ({ docs: [] })),
       ]);
 
       if (setSnap.exists()) {
@@ -1694,6 +1863,8 @@
       state.users = usrSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.admins = admSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.invites = invSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.epaperCategories = epCatSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||0)-(b.order||0));
+      state.epaperEditions = epEdSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.date||'').localeCompare(a.date||''));
 
       renderAll();
     }
@@ -1705,6 +1876,7 @@
       renderReporters();
       renderArticlesTable();
       renderMarquee();
+      renderEpaperAll();
       renderAds();
       renderSettingsForms();
       renderSocial();
@@ -2637,13 +2809,17 @@
       document.getElementById('hpLayout').value = s.homepageLayout || 'editorial-split';
       document.getElementById('hpFeaturedTitle').value = s.featuredSectionTitle || 'Recommended For You';
       document.getElementById('hpPerPage').value = s.articlesPerPage || 12;
-      document.getElementById('hpMqSpeed').value = s.marqueeSpeed || 36;
+      document.getElementById('hpMqSpeed').value = s.marqueeSpeed || 18;
       document.getElementById('hpShowMarquee').checked = Boolean(s.showMarquee);
       document.getElementById('hpShowPersonalized').checked = Boolean(s.showPersonalizedFeed);
       document.getElementById('hpShowExportNotice').checked = Boolean(s.showAdminExportNotice);
       document.getElementById('hpLiveEnabled').checked = Boolean(s.liveStreamEnabled);
       document.getElementById('hpLiveTitle').value = s.liveStreamTitle || '';
       document.getElementById('hpLiveYoutubeUrl').value = s.liveStreamYoutubeUrl || '';
+      const epEnEl = document.getElementById('epEnabled');
+      const epNmEl = document.getElementById('epName');
+      if (epEnEl) epEnEl.checked = Boolean(s.epaperEnabled);
+      if (epNmEl) epNmEl.value = s.epaperName || '';
 
       renderHomepageSectionsList();
     }
@@ -2682,7 +2858,7 @@
         homepageLayout: document.getElementById('hpLayout').value,
         featuredSectionTitle: document.getElementById('hpFeaturedTitle').value.trim(),
         articlesPerPage: parseInt(document.getElementById('hpPerPage').value || '12', 10),
-        marqueeSpeed: parseInt(document.getElementById('hpMqSpeed').value || '36', 10),
+        marqueeSpeed: Math.max(5, Math.min(120, parseInt(document.getElementById('hpMqSpeed').value || '18', 10))),
         showMarquee: document.getElementById('hpShowMarquee').checked,
         showPersonalizedFeed: document.getElementById('hpShowPersonalized').checked,
         showAdminExportNotice: document.getElementById('hpShowExportNotice').checked,
@@ -2835,6 +3011,574 @@
         };
       });
     }
+
+    // ==================== E-PAPER (পত্রিকা) MANAGER ====================
+    let epDraftPages = [];
+    let epRemovedPageIds = [];
+    let epMapPageIndex = -1;
+    let epMapTempHotspots = [];
+    let epDragState = null;
+
+    const epDateInput = document.getElementById('epEdDate');
+    if (epDateInput && !epDateInput.value) {
+      const now = new Date();
+      epDateInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    }
+
+    function epSetProgress(msg) {
+      const el = document.getElementById('epUploadProgress');
+      if (el) el.textContent = msg || '';
+    }
+
+    function renderEpaperAll() {
+      renderEpaperCategories();
+      renderEpaperDraftPages();
+      renderEpaperEditions();
+    }
+
+    function renderEpaperCategories() {
+      const sel = document.getElementById('epEdCat');
+      const prevVal = sel ? sel.value : '';
+      if (sel) {
+        sel.innerHTML = state.epaperCategories.map(c =>
+          '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.isActive ? '' : ' (বন্ধ)') + '</option>'
+        ).join('') || '<option value="">-- প্রথমে ক্যাটাগরি যুক্ত করুন --</option>';
+        if (prevVal && state.epaperCategories.some(c => c.id === prevVal)) sel.value = prevVal;
+      }
+
+      const tbody = document.getElementById('epCatTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = state.epaperCategories.map(c =>
+        '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.order || 0) + '</td><td>' +
+        (c.isActive ? '<span style="color:#059669;font-weight:600;">সক্রিয়</span>' : '<span style="color:#6b7280;">বন্ধ</span>') +
+        '</td><td style="white-space:nowrap;">' +
+        '<button type="button" class="btn btn-sm btn-outline" data-edit-epcat="' + esc(c.id) + '">সম্পাদনা</button> ' +
+        '<button type="button" class="btn btn-sm btn-red" data-del-epcat="' + esc(c.id) + '">মুছুন</button>' +
+        '</td></tr>'
+      ).join('') || '<tr><td colspan="4">এখনো কোনো ক্যাটাগরি যুক্ত করা হয়নি।</td></tr>';
+
+      tbody.querySelectorAll('[data-edit-epcat]').forEach(b => {
+        b.onclick = () => {
+          const cat = state.epaperCategories.find(x => x.id === b.dataset.editEpcat);
+          if (!cat) return;
+          document.getElementById('epCatEditId').value = cat.id;
+          document.getElementById('epCatName').value = cat.name || '';
+          document.getElementById('epCatOrder').value = cat.order || 0;
+          document.getElementById('epCatActive').checked = Boolean(cat.isActive);
+        };
+      });
+
+      tbody.querySelectorAll('[data-del-epcat]').forEach(b => {
+        b.onclick = async () => {
+          if (!confirm('এই ক্যাটাগরি মুছে ফেলবেন?')) return;
+          await deleteDoc(doc(db, 'epaper_categories', b.dataset.delEpcat));
+          toast('ক্যাটাগরি মুছে ফেলা হয়েছে');
+          await loadAllData();
+        };
+      });
+    }
+
+    function renderEpaperDraftPages() {
+      const cnt = document.getElementById('epDraftPageCount');
+      if (cnt) cnt.textContent = String(epDraftPages.length);
+      const wrap = document.getElementById('epDraftPagesList');
+      if (!wrap) return;
+      if (epDraftPages.length === 0) {
+        wrap.innerHTML = '<div style="padding:14px;border:1px solid #e5e5e5;color:#6b7280;font-size:12px;text-align:center;">এখনো কোনো পাতা যুক্ত করা হয়নি। উপরে PDF, ছবি বা URL দিন।</div>';
+        return;
+      }
+      wrap.innerHTML = epDraftPages.map((p, idx) =>
+        '<div style="display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid #e5e5e5;background:#fff;border-radius:8px;flex-wrap:wrap;">' +
+        '<img src="' + esc(p.imageUrl) + '" alt="Page ' + (idx + 1) + '" style="width:52px;height:68px;object-fit:cover;object-position:top;border:1px solid #d4d4d4;border-radius:4px;background:#f5f5f5;flex-shrink:0;" />' +
+        '<div style="flex:1;min-width:140px;">' +
+        '<div style="font-size:13px;font-weight:700;">পাতা ' + (idx + 1) + '</div>' +
+        '<div style="font-size:11px;color:#6b7280;">' + esc(p.width) + '×' + esc(p.height) + ' px · হটসপট: <strong>' + (p.hotspots?.length || 0) + '</strong></div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn-sm btn-outline" data-ep-up="' + idx + '"' + (idx === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button type="button" class="btn btn-sm btn-outline" data-ep-down="' + idx + '"' + (idx === epDraftPages.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '<button type="button" class="btn btn-sm" style="background:#059669;border-color:#059669;" data-ep-map="' + idx + '">ম্যাপ / হটসপট</button>' +
+        '<button type="button" class="btn btn-sm btn-red" data-ep-del="' + idx + '">×</button>' +
+        '</div></div>'
+      ).join('');
+
+      wrap.querySelectorAll('[data-ep-up]').forEach(b => {
+        b.onclick = () => {
+          const i = Number(b.dataset.epUp);
+          if (i <= 0) return;
+          const tmp = epDraftPages[i - 1];
+          epDraftPages[i - 1] = epDraftPages[i];
+          epDraftPages[i] = tmp;
+          renderEpaperDraftPages();
+        };
+      });
+      wrap.querySelectorAll('[data-ep-down]').forEach(b => {
+        b.onclick = () => {
+          const i = Number(b.dataset.epDown);
+          if (i >= epDraftPages.length - 1) return;
+          const tmp = epDraftPages[i + 1];
+          epDraftPages[i + 1] = epDraftPages[i];
+          epDraftPages[i] = tmp;
+          renderEpaperDraftPages();
+        };
+      });
+      wrap.querySelectorAll('[data-ep-del]').forEach(b => {
+        b.onclick = () => {
+          const i = Number(b.dataset.epDel);
+          const removed = epDraftPages.splice(i, 1)[0];
+          if (removed?.id && removed?.persisted) epRemovedPageIds.push(removed.id);
+          renderEpaperDraftPages();
+        };
+      });
+      wrap.querySelectorAll('[data-ep-map]').forEach(b => {
+        b.onclick = () => openEpHotspotModal(Number(b.dataset.epMap));
+      });
+    }
+
+    function renderEpaperEditions() {
+      const tbody = document.getElementById('epEditionsTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = state.epaperEditions.map(ed =>
+        '<tr>' +
+        '<td style="font-family:monospace;white-space:nowrap;">' + esc(ed.date) + '</td>' +
+        '<td>' + esc(ed.categoryName || '-') + '</td>' +
+        '<td>' + esc(ed.title || '-') + '</td>' +
+        '<td>' + esc(ed.pageCount || 0) + '</td>' +
+        '<td>' + (ed.status === 'published' ? '<span style="color:#059669;font-weight:600;">প্রকাশিত</span>' : 'ড্রাফট') + '</td>' +
+        '<td style="white-space:nowrap;">' +
+        '<button type="button" class="btn btn-sm btn-outline" data-edit-eped="' + esc(ed.id) + '">সম্পাদনা</button> ' +
+        '<button type="button" class="btn btn-sm btn-red" data-del-eped="' + esc(ed.id) + '">মুছুন</button>' +
+        '</td></tr>'
+      ).join('') || '<tr><td colspan="6">এখনো কোনো পত্রিকা সংরক্ষিত হয়নি।</td></tr>';
+
+      tbody.querySelectorAll('[data-edit-eped]').forEach(b => {
+        b.onclick = async () => {
+          const ed = state.epaperEditions.find(x => x.id === b.dataset.editEped);
+          if (!ed) return;
+          document.getElementById('epEdEditId').value = ed.id;
+          document.getElementById('epEdDate').value = ed.date || '';
+          document.getElementById('epEdCat').value = ed.categoryId || '';
+          document.getElementById('epEdTitle').value = ed.title || '';
+          document.getElementById('epEdStatus').value = ed.status || 'published';
+          epSetProgress('পাতাগুলো লোড হচ্ছে...');
+          try {
+            const pSnap = await getDocs(query(collection(db, 'epaper_editions', ed.id, 'pages'), limit(150)));
+            epDraftPages = pSnap.docs
+              .map(d => ({ id: d.id, persisted: true, ...d.data() }))
+              .sort((a, b) => (a.pageNumber || 0) - (b.pageNumber || 0));
+            epRemovedPageIds = [];
+            renderEpaperDraftPages();
+            epSetProgress('');
+            document.getElementById('epEditionForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } catch (err) {
+            epSetProgress('');
+            toast('পাতা লোড করতে ব্যর্থ: ' + (err?.message || ''));
+          }
+        };
+      });
+
+      tbody.querySelectorAll('[data-del-eped]').forEach(b => {
+        b.onclick = async () => {
+          if (!confirm('এই পত্রিকা ও এর সকল পাতা মুছে ফেলবেন?')) return;
+          const edId = b.dataset.delEped;
+          try {
+            const pSnap = await getDocs(query(collection(db, 'epaper_editions', edId, 'pages'), limit(200)));
+            const batch = writeBatch(db);
+            pSnap.docs.forEach(d => batch.delete(d.ref));
+            batch.delete(doc(db, 'epaper_editions', edId));
+            await batch.commit();
+            toast('পত্রিকা মুছে ফেলা হয়েছে');
+            await loadAllData();
+          } catch (err) {
+            toast('মুছতে ব্যর্থ: ' + (err?.message || ''));
+          }
+        };
+      });
+    }
+
+    document.getElementById('epSettingsForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await saveSiteSettings({
+        epaperEnabled: document.getElementById('epEnabled').checked,
+        epaperName: document.getElementById('epName').value.trim().slice(0, 120)
+      });
+    };
+
+    document.getElementById('btnEpCatReset').onclick = () => {
+      document.getElementById('epCatEditId').value = '';
+      document.getElementById('epCatForm').reset();
+      document.getElementById('epCatActive').checked = true;
+    };
+
+    document.getElementById('epCatForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('epCatEditId').value.trim();
+      const name = document.getElementById('epCatName').value.trim();
+      if (!name) return;
+      const order = parseInt(document.getElementById('epCatOrder').value || '0', 10) || 0;
+      const isActive = document.getElementById('epCatActive').checked;
+      const slug = slugify(name) || ('epcat-' + Date.now());
+      try {
+        if (editId) {
+          const existing = state.epaperCategories.find(c => c.id === editId);
+          await updateDoc(doc(db, 'epaper_categories', editId), {
+            name, slug, order, isActive,
+            createdAt: existing?.createdAt || serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          toast('ক্যাটাগরি আপডেট হয়েছে');
+        } else {
+          await addDoc(collection(db, 'epaper_categories'), {
+            name, slug, order, isActive,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          toast('ক্যাটাগরি যোগ হয়েছে');
+        }
+        document.getElementById('btnEpCatReset').click();
+        await loadAllData();
+      } catch (err) {
+        toast('Error: ' + (err?.message || 'Unable to save category'));
+      }
+    };
+
+    function measureImageSize(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.naturalWidth || 1000, height: img.naturalHeight || 1400 });
+        img.onerror = () => resolve({ width: 1000, height: 1400 });
+        img.src = src;
+      });
+    }
+
+    document.getElementById('btnEpAddUrl').onclick = async () => {
+      const urlEl = document.getElementById('epUrlInput');
+      const raw = urlEl.value.trim();
+      if (!raw || !/^https?:\/\//i.test(raw)) {
+        toast('সঠিক https:// ইমেজ লিংক দিন');
+        return;
+      }
+      epSetProgress('ছবির সাইজ যাচাই হচ্ছে...');
+      const size = await measureImageSize(raw);
+      epDraftPages.push({
+        id: 'pg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        persisted: false,
+        imageUrl: raw.slice(0, 2000),
+        width: size.width,
+        height: size.height,
+        hotspots: []
+      });
+      urlEl.value = '';
+      epSetProgress('');
+      renderEpaperDraftPages();
+    };
+
+    document.getElementById('epImgInput').onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+      if (!getImgbbKey()) {
+        toast('প্রথমে "সাইট, লোগো ও এসইও" ট্যাবে ImgBB API Key দিন।');
+        document.querySelector('.nav-btn[data-tab="settings"]')?.click();
+        return;
+      }
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        epSetProgress('ছবি আপলোড হচ্ছে: ' + (i + 1) + ' / ' + files.length + '...');
+        try {
+          const objUrl = URL.createObjectURL(file);
+          const size = await measureImageSize(objUrl);
+          URL.revokeObjectURL(objUrl);
+          const uploadedUrl = await uploadFileToImgbb(file);
+          if (uploadedUrl) {
+            epDraftPages.push({
+              id: 'pg_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+              persisted: false,
+              imageUrl: uploadedUrl,
+              width: size.width,
+              height: size.height,
+              hotspots: []
+            });
+            renderEpaperDraftPages();
+          }
+        } catch (err) {
+          toast('ছবি আপলোড ব্যর্থ: ' + (err?.message || ''));
+        }
+      }
+      epSetProgress('সব ছবি আপলোড সম্পন্ন!');
+      setTimeout(() => epSetProgress(''), 2500);
+    };
+
+    document.getElementById('epPdfInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      if (!getImgbbKey()) {
+        toast('PDF পাতা আপলোডের আগে "সাইট, লোগো ও এসইও" ট্যাবে ImgBB API Key দিন।');
+        document.querySelector('.nav-btn[data-tab="settings"]')?.click();
+        return;
+      }
+      const pdfLib = window.pdfjsLib;
+      if (!pdfLib) {
+        toast('PDF লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ যাচাই করে পেজ রিফ্রেশ করুন।');
+        return;
+      }
+      pdfLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      try {
+        epSetProgress('PDF পড়া হচ্ছে...');
+        const arrBuf = await file.arrayBuffer();
+        const pdfDoc = await pdfLib.getDocument({ data: arrBuf }).promise;
+        const total = pdfDoc.numPages;
+        toast('মোট ' + total + ' টি পাতা শনাক্ত হয়েছে! আপলোড শুরু হচ্ছে...');
+
+        for (let pageNum = 1; pageNum <= total; pageNum++) {
+          epSetProgress('পাতা ' + pageNum + ' / ' + total + ' রূপান্তর ও আপলোড হচ্ছে...');
+          const page = await pdfDoc.getPage(pageNum);
+          const viewport = page.getViewport({ scale: 1.6 });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          const ctx = canvas.getContext('2d');
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+          if (!blob) continue;
+          const imgFile = new File([blob], 'page_' + pageNum + '.jpg', { type: 'image/jpeg' });
+          const uploadedUrl = await uploadFileToImgbb(imgFile);
+          if (uploadedUrl) {
+            epDraftPages.push({
+              id: 'pg_' + Date.now() + '_' + pageNum + '_' + Math.random().toString(36).slice(2, 6),
+              persisted: false,
+              imageUrl: uploadedUrl,
+              width: canvas.width,
+              height: canvas.height,
+              hotspots: []
+            });
+            renderEpaperDraftPages();
+          }
+        }
+        epSetProgress('PDF-এর ' + total + ' টি পাতাই সফলভাবে যুক্ত হয়েছে!');
+        setTimeout(() => epSetProgress(''), 3500);
+      } catch (err) {
+        epSetProgress('');
+        toast('PDF প্রসেস করতে ব্যর্থ: ' + (err?.message || ''));
+      }
+    };
+
+    document.getElementById('btnEpResetEdition').onclick = () => {
+      document.getElementById('epEdEditId').value = '';
+      document.getElementById('epEdTitle').value = '';
+      document.getElementById('epEdStatus').value = 'published';
+      epDraftPages = [];
+      epRemovedPageIds = [];
+      epSetProgress('');
+      renderEpaperDraftPages();
+    };
+
+    document.getElementById('epEditionForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const dateVal = document.getElementById('epEdDate').value.trim();
+      const catId = document.getElementById('epEdCat').value;
+      const cat = state.epaperCategories.find(c => c.id === catId);
+      const title = document.getElementById('epEdTitle').value.trim().slice(0, 160);
+      const status = document.getElementById('epEdStatus').value;
+      const editId = document.getElementById('epEdEditId').value.trim();
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+        toast('সঠিক তারিখ নির্বাচন করুন (YYYY-MM-DD)');
+        return;
+      }
+      if (!catId || !cat) {
+        toast('প্রথমে একটি পত্রিকার ক্যাটাগরি তৈরি ও নির্বাচন করুন');
+        return;
+      }
+      if (epDraftPages.length === 0) {
+        toast('কমপক্ষে একটি পাতা (PDF বা ছবি) যুক্ত করুন');
+        return;
+      }
+
+      const saveBtn = document.getElementById('btnEpSaveEdition');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'সংরক্ষণ হচ্ছে...';
+      try {
+        const edRef = editId ? doc(db, 'epaper_editions', editId) : doc(collection(db, 'epaper_editions'));
+        const existingEd = editId ? state.epaperEditions.find(x => x.id === editId) : null;
+        const batch = writeBatch(db);
+
+        batch.set(edRef, {
+          title,
+          date: dateVal,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          pageCount: epDraftPages.length,
+          coverImageUrl: epDraftPages[0].imageUrl.slice(0, 2000),
+          status,
+          createdAt: existingEd?.createdAt || serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+
+        epRemovedPageIds.forEach(pid => {
+          batch.delete(doc(db, 'epaper_editions', edRef.id, 'pages', pid));
+        });
+
+        epDraftPages.forEach((p, idx) => {
+          const safePid = /^[a-zA-Z0-9_\-]+$/.test(p.id || '') ? p.id : ('pg_' + (idx + 1) + '_' + Date.now());
+          const cleanHotspots = (Array.isArray(p.hotspots) ? p.hotspots : []).slice(0, 40).map((h, hIdx) => ({
+            id: String(h.id || ('hs_' + hIdx)),
+            title: String(h.title || '').slice(0, 140),
+            x: Number(Number(h.x || 0).toFixed(2)),
+            y: Number(Number(h.y || 0).toFixed(2)),
+            width: Number(Number(h.width || 10).toFixed(2)),
+            height: Number(Number(h.height || 10).toFixed(2))
+          }));
+          batch.set(doc(db, 'epaper_editions', edRef.id, 'pages', safePid), {
+            pageNumber: idx + 1,
+            imageUrl: String(p.imageUrl || '').slice(0, 2000),
+            width: Math.max(1, Math.min(12000, Math.round(p.width || 1000))),
+            height: Math.max(1, Math.min(16000, Math.round(p.height || 1400))),
+            hotspots: cleanHotspots,
+            updatedAt: serverTimestamp()
+          });
+        });
+
+        await batch.commit();
+        toast('পত্রিকা সফলভাবে সংরক্ষণ হয়েছে!');
+        document.getElementById('btnEpResetEdition').click();
+        await loadAllData();
+      } catch (err) {
+        toast('পত্রিকা সংরক্ষণ ব্যর্থ: ' + (err?.message || ''));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'পত্রিকা সংরক্ষণ ও প্রকাশ করুন';
+      }
+    };
+
+    // Visual Hotspot Mapping Modal
+    function openEpHotspotModal(pageIdx) {
+      const page = epDraftPages[pageIdx];
+      if (!page) return;
+      epMapPageIndex = pageIdx;
+      epMapTempHotspots = JSON.parse(JSON.stringify(Array.isArray(page.hotspots) ? page.hotspots : []));
+      document.getElementById('epMapTitle').textContent = 'পাতা ' + (pageIdx + 1) + ' — ম্যাপিং / হটসপট এডিটর';
+      document.getElementById('epMapImg').src = page.imageUrl;
+      document.getElementById('epHotspotModal').classList.remove('hidden');
+      renderEpMapHotspots();
+    }
+
+    function renderEpMapHotspots() {
+      const layer = document.getElementById('epMapBoxesLayer');
+      const list = document.getElementById('epMapHotspotsList');
+      const cnt = document.getElementById('epMapListCount');
+      if (cnt) cnt.textContent = String(epMapTempHotspots.length);
+
+      layer.innerHTML = epMapTempHotspots.map((h, i) =>
+        '<div style="position:absolute;left:' + h.x + '%;top:' + h.y + '%;width:' + h.width + '%;height:' + h.height + '%;border:2px solid #dc2626;background:rgba(220,38,38,0.12);box-sizing:border-box;">' +
+        '<span style="position:absolute;top:0;left:0;background:#dc2626;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;">' + (i + 1) + '</span></div>'
+      ).join('');
+
+      list.innerHTML = epMapTempHotspots.map((h, i) =>
+        '<div style="border:1px solid #e5e5e5;padding:8px;border-radius:6px;background:#fafafa;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+        '<strong style="font-size:12px;">#' + (i + 1) + ' (' + Math.round(h.width) + '%×' + Math.round(h.height) + '%)</strong>' +
+        '<button type="button" class="btn btn-sm btn-red" data-del-ephs="' + i + '">মুছুন</button></div>' +
+        '<input type="text" data-title-ephs="' + i + '" value="' + esc(h.title || '') + '" placeholder="সংবাদের শিরোনাম (ঐচ্ছিক)" style="width:100%;font-size:12px;padding:5px 8px;" /></div>'
+      ).join('') || '<p style="font-size:12px;color:#6b7280;margin:0;">ছবির ওপর মাউস/আঙুল টেনে বক্স তৈরি করুন।</p>';
+
+      list.querySelectorAll('[data-del-ephs]').forEach(b => {
+        b.onclick = () => {
+          epMapTempHotspots.splice(Number(b.dataset.delEphs), 1);
+          renderEpMapHotspots();
+        };
+      });
+      list.querySelectorAll('[data-title-ephs]').forEach(inp => {
+        inp.oninput = () => {
+          const idx = Number(inp.dataset.titleEphs);
+          if (epMapTempHotspots[idx]) epMapTempHotspots[idx].title = inp.value;
+        };
+      });
+    }
+
+    const mapWrap = document.getElementById('epMapCanvasWrap');
+    const drawRectEl = document.getElementById('epMapDrawRect');
+
+    function getMapRelPos(evt) {
+      const r = mapWrap.getBoundingClientRect();
+      const x = Math.max(0, Math.min(100, ((evt.clientX - r.left) / r.width) * 100));
+      const y = Math.max(0, Math.min(100, ((evt.clientY - r.top) / r.height) * 100));
+      return { x, y };
+    }
+
+    mapWrap.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      mapWrap.setPointerCapture(e.pointerId);
+      const start = getMapRelPos(e);
+      epDragState = { startX: start.x, startY: start.y, curX: start.x, curY: start.y };
+      drawRectEl.classList.remove('hidden');
+      drawRectEl.style.left = start.x + '%';
+      drawRectEl.style.top = start.y + '%';
+      drawRectEl.style.width = '0%';
+      drawRectEl.style.height = '0%';
+    });
+
+    mapWrap.addEventListener('pointermove', (e) => {
+      if (!epDragState) return;
+      const cur = getMapRelPos(e);
+      epDragState.curX = cur.x;
+      epDragState.curY = cur.y;
+      const x = Math.min(epDragState.startX, cur.x);
+      const y = Math.min(epDragState.startY, cur.y);
+      const w = Math.abs(cur.x - epDragState.startX);
+      const h = Math.abs(cur.y - epDragState.startY);
+      drawRectEl.style.left = x + '%';
+      drawRectEl.style.top = y + '%';
+      drawRectEl.style.width = w + '%';
+      drawRectEl.style.height = h + '%';
+    });
+
+    function finishEpDrag() {
+      if (!epDragState) return;
+      const x = Math.min(epDragState.startX, epDragState.curX);
+      const y = Math.min(epDragState.startY, epDragState.curY);
+      const w = Math.abs(epDragState.curX - epDragState.startX);
+      const h = Math.abs(epDragState.curY - epDragState.startY);
+      epDragState = null;
+      drawRectEl.classList.add('hidden');
+      if (w >= 2 && h >= 2 && epMapTempHotspots.length < 40) {
+        epMapTempHotspots.push({
+          id: 'hs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          title: '',
+          x: Number(x.toFixed(2)),
+          y: Number(y.toFixed(2)),
+          width: Number(w.toFixed(2)),
+          height: Number(h.toFixed(2))
+        });
+        renderEpMapHotspots();
+      }
+    }
+
+    mapWrap.addEventListener('pointerup', finishEpDrag);
+    mapWrap.addEventListener('pointercancel', finishEpDrag);
+
+    document.getElementById('btnEpMapClear').onclick = () => {
+      if (!epMapTempHotspots.length) return;
+      if (!confirm('এই পাতার সকল হটসপট মুছে ফেলবেন?')) return;
+      epMapTempHotspots = [];
+      renderEpMapHotspots();
+    };
+
+    document.getElementById('btnEpMapClose').onclick = () => {
+      document.getElementById('epHotspotModal').classList.add('hidden');
+      epMapPageIndex = -1;
+    };
+
+    document.getElementById('btnEpMapSave').onclick = () => {
+      if (epMapPageIndex >= 0 && epDraftPages[epMapPageIndex]) {
+        epDraftPages[epMapPageIndex].hotspots = epMapTempHotspots;
+        renderEpaperDraftPages();
+        toast('পাতা ' + (epMapPageIndex + 1) + '-এর ম্যাপিং সংরক্ষিত হয়েছে! প্রকাশ করতে নিচে "পত্রিকা সংরক্ষণ ও প্রকাশ করুন" বাটনে ক্লিক করুন।');
+      }
+      document.getElementById('epHotspotModal').classList.add('hidden');
+      epMapPageIndex = -1;
+    };
   </script>
 </body>
 </html>
