@@ -3165,26 +3165,47 @@
       renderEpaperEditions();
     }
 
+    const FIXED_DAILY_NEWS_CAT = {
+      id: 'daily-news',
+      name: 'ডেইলি নিউজ',
+      slug: 'daily-news',
+      order: 0,
+      isActive: true,
+      fixed: true
+    };
+
+    function getEpaperCategoryOptionsList() {
+      const custom = (state.epaperCategories || []).filter(c =>
+        c.id !== 'daily-news' &&
+        String(c.name || '').trim().toLowerCase() !== 'ডেইলি নিউজ' &&
+        String(c.name || '').trim().toLowerCase() !== 'daily news'
+      );
+      return [FIXED_DAILY_NEWS_CAT, ...custom];
+    }
+
     function renderEpaperCategories() {
+      const allCats = getEpaperCategoryOptionsList();
       const sel = document.getElementById('epEdCat');
-      const prevVal = sel ? sel.value : '';
+      const prevVal = sel ? sel.value : 'daily-news';
       if (sel) {
-        sel.innerHTML = state.epaperCategories.map(c =>
-          '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.isActive ? '' : ' (বন্ধ)') + '</option>'
-        ).join('') || '<option value="">-- প্রথমে ক্যাটাগরি যুক্ত করুন --</option>';
-        if (prevVal && state.epaperCategories.some(c => c.id === prevVal)) sel.value = prevVal;
+        sel.innerHTML = allCats.map(c =>
+          '<option value="' + esc(c.id) + '">' + esc(c.name) + (c.fixed ? ' (ফিক্সড)' : (c.isActive ? '' : ' (বন্ধ)')) + '</option>'
+        ).join('');
+        if (prevVal && allCats.some(c => c.id === prevVal)) sel.value = prevVal;
+        else sel.value = 'daily-news';
       }
 
       const tbody = document.getElementById('epCatTableBody');
       if (!tbody) return;
-      tbody.innerHTML = state.epaperCategories.map(c =>
-        '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.order || 0) + '</td><td>' +
+      tbody.innerHTML = allCats.map(c =>
+        '<tr><td>' + esc(c.name) + (c.fixed ? ' <span style="font-size:10px;padding:2px 6px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:4px;font-weight:700;">ফিক্সড</span>' : '') + '</td><td>' + esc(c.order || 0) + '</td><td>' +
         (c.isActive ? '<span style="color:#059669;font-weight:600;">সক্রিয়</span>' : '<span style="color:#6b7280;">বন্ধ</span>') +
         '</td><td style="white-space:nowrap;">' +
-        '<button type="button" class="btn btn-sm btn-outline" data-edit-epcat="' + esc(c.id) + '">সম্পাদনা</button> ' +
-        '<button type="button" class="btn btn-sm btn-red" data-del-epcat="' + esc(c.id) + '">মুছুন</button>' +
+        (c.fixed
+          ? '<span style="font-size:11px;color:#6b7280;">সর্বদা উপরে থাকবে</span>'
+          : '<button type="button" class="btn btn-sm btn-outline" data-edit-epcat="' + esc(c.id) + '">সম্পাদনা</button> <button type="button" class="btn btn-sm btn-red" data-del-epcat="' + esc(c.id) + '">মুছুন</button>') +
         '</td></tr>'
-      ).join('') || '<tr><td colspan="4">এখনো কোনো ক্যাটাগরি যুক্ত করা হয়নি।</td></tr>';
+      ).join('');
 
       tbody.querySelectorAll('[data-edit-epcat]').forEach(b => {
         b.onclick = () => {
@@ -3507,7 +3528,7 @@
       e.preventDefault();
       const dateVal = document.getElementById('epEdDate').value.trim();
       const catId = document.getElementById('epEdCat').value;
-      const cat = state.epaperCategories.find(c => c.id === catId);
+      const cat = getEpaperCategoryOptionsList().find(c => c.id === catId);
       const title = document.getElementById('epEdTitle').value.trim().slice(0, 160);
       const status = document.getElementById('epEdStatus').value;
       const editId = document.getElementById('epEdEditId').value.trim();
