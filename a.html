@@ -289,6 +289,7 @@
       <button class="nav-btn" data-tab="homepage">Homepage &amp; Hero</button>
       <button class="nav-btn" data-tab="settings">Site, Logo &amp; SEO</button>
       <button class="nav-btn" data-tab="contact">যোগাযোগ (Contact)</button>
+      <button class="nav-btn" data-tab="about">আমাদের সম্পর্কে</button>
       <button class="nav-btn" data-tab="social">Social Media</button>
       <button class="nav-btn" data-tab="users">User &amp; Role Control</button>
     </aside>
@@ -1006,6 +1007,140 @@
         </div>
       </section>
 
+      <!-- ABOUT US / TEAM TAB -->
+      <section id="tab-about" class="tab-panel hidden">
+        <h2>আমাদের সম্পর্কে ও টিম ম্যানেজমেন্ট (About Us)</h2>
+        <div class="card">
+          <form id="aboutSettingsForm">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:#fafafa;border:1px solid #e5e5e5;border-radius:8px;margin-bottom:16px;">
+              <div>
+                <strong style="font-size:14px;">আমাদের সম্পর্কে পেজ চালু রাখুন (/about)</strong>
+                <div style="font-size:12px;color:#525252;">চালু থাকলে মেনু ও ফুটারে "আমাদের সম্পর্কে" লিংক দেখাবে এবং টিম প্রোফাইল কার্ডগুলো প্রদর্শিত হবে।</div>
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="abEnabled" style="width:18px;height:18px;" />
+                <span>সক্রিয়</span>
+              </label>
+            </div>
+            <div class="grid-2">
+              <div class="form-row">
+                <label>পেজ শিরোনাম</label>
+                <input type="text" id="abPageTitle" maxlength="120" placeholder="আমাদের সম্পর্কে" />
+              </div>
+              <div class="form-row">
+                <label>সাবটাইটেল / সংক্ষিপ্ত পরিচিতি (ঐচ্ছিক)</label>
+                <input type="text" id="abSubtitle" maxlength="300" placeholder="আমাদের প্রতিষ্ঠাতা, সম্পাদক ও সংবাদকর্মীবৃন্দ" />
+              </div>
+            </div>
+            <button type="submit" id="btnSaveAboutSettings" class="btn btn-red">পেজ সেটিংস সংরক্ষণ করুন</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 id="tmFormTitle" style="margin-bottom:12px;">নতুন সদস্য / কর্মকর্তা যোগ করুন</h3>
+          <div style="font-size:12px;color:#525252;margin-bottom:14px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;">
+            <strong>লেআউট নিয়ম:</strong> ক্রম <strong>১</strong> হলে সবার উপরে ১টি বড় সিঙ্গেল কার্ড দেখাবে। ক্রম <strong>২ ও ৩</strong> হলে দ্বিতীয় সারিতে পাশাপাশি ২টি কার্ড দেখাবে। ক্রম <strong>৪ থেকে</strong> প্রতি সারিতে ৩টি করে কার্ড দেখাবে। যোগাযোগের সব তথ্য ঐচ্ছিক — যেগুলো দেবেন শুধু সেগুলোই দেখাবে।
+          </div>
+          <form id="teamMemberForm">
+            <input type="hidden" id="tmEditId" />
+            <div class="grid-2">
+              <div class="form-row">
+                <label>নাম *</label>
+                <input type="text" id="tmName" required maxlength="120" placeholder="পূর্ণ নাম লিখুন" />
+              </div>
+              <div class="form-row">
+                <label>পদবি নির্বাচন করুন *</label>
+                <select id="tmDesignation" required>
+                  <option value="প্রতিষ্ঠাতা ও সিইও">প্রতিষ্ঠাতা ও সিইও (Founder &amp; CEO)</option>
+                  <option value="প্রতিষ্ঠাতা">প্রতিষ্ঠাতা (Founder)</option>
+                  <option value="সিইও (CEO)">সিইও (CEO)</option>
+                  <option value="সভাপতি">সভাপতি (President)</option>
+                  <option value="সহ-সভাপতি">সহ-সভাপতি (Vice President)</option>
+                  <option value="সাধারণ সম্পাদক">সাধারণ সম্পাদক (General Secretary)</option>
+                  <option value="প্রধান সম্পাদক">প্রধান সম্পাদক (Chief Editor)</option>
+                  <option value="সম্পাদক">সম্পাদক (Editor)</option>
+                  <option value="নির্বাহী সম্পাদক">নির্বাহী সম্পাদক (Executive Editor)</option>
+                  <option value="বার্তা সম্পাদক">বার্তা সম্পাদক (News Editor)</option>
+                  <option value="যুগ্ম বার্তা সম্পাদক">যুগ্ম বার্তা সম্পাদক (Joint News Editor)</option>
+                  <option value="এসইও ও ডিজিটাল হেড">এসইও ও ডিজিটাল হেড (SEO / Digital Head)</option>
+                  <option value="টেক ও আইটি হেড">টেক ও আইটি হেড (Tech / IT Head)</option>
+                  <option value="অ্যাসিস্ট্যান্ট">অ্যাসিস্ট্যান্ট (Assistant)</option>
+                  <option value="সিনিয়র সাংবাদিক">সিনিয়র সাংবাদিক (Senior Journalist)</option>
+                  <option value="সাংবাদিক">সাংবাদিক (Journalist)</option>
+                  <option value="বিশেষ প্রতিনিধি">বিশেষ প্রতিনিধি (Special Correspondent)</option>
+                  <option value="উপজেলা প্রতিনিধি">উপজেলা প্রতিনিধি (Upazila Representative)</option>
+                  <option value="ফটো সাংবাদিক">ফটো সাংবাদিক (Photojournalist)</option>
+                  <option value="ভিডিও এডিটর">ভিডিও এডিটর (Video Editor)</option>
+                  <option value="সাব-এডিটর">সাব-এডিটর (Sub-Editor)</option>
+                  <option value="উপদেষ্টা">উপদেষ্টা (Advisor)</option>
+                  <option value="মেম্বার">মেম্বার (Member)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>ছবির URL (ImgBB আপলোড করুন)</label>
+                <div class="url-upload-row">
+                  <input type="url" id="tmPhotoUrl" maxlength="1000" placeholder="https://..." />
+                  <button type="button" class="btn btn-sm btn-outline imgbb-upload-btn" data-upload-target="tmPhotoUrl">Upload ImgBB</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>প্রদর্শনের ক্রম (Order: 1 = শীর্ষ, 2-3 = ২য় সারি, 4+ = ৩টি গ্রিড)</label>
+                <input type="number" id="tmOrder" min="1" max="10000" value="1" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label>সংক্ষিপ্ত বিবরণ (Short Description)</label>
+              <textarea id="tmBio" maxlength="800" style="min-height:80px;" placeholder="সদস্যের পরিচয় ও দায়িত্ব সম্পর্কে সংক্ষেপে লিখুন..."></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="form-row">
+                <label>মোবাইল নম্বর (ঐচ্ছিক)</label>
+                <input type="text" id="tmPhone" maxlength="60" placeholder="+880 17XX-XXXXXX" />
+              </div>
+              <div class="form-row">
+                <label>ইমেইল ঠিকানা (ঐচ্ছিক)</label>
+                <input type="email" id="tmEmail" maxlength="160" placeholder="name@example.com" />
+              </div>
+              <div class="form-row">
+                <label>হোয়াটসঅ্যাপ নম্বর / লিংক (ঐচ্ছিক)</label>
+                <input type="text" id="tmWhatsapp" maxlength="120" placeholder="88017XXXXXXXX অথবা https://wa.me/..." />
+              </div>
+              <div class="form-row">
+                <label>ফেসবুক প্রোফাইল লিংক (ঐচ্ছিক)</label>
+                <input type="text" id="tmFacebook" maxlength="300" placeholder="https://facebook.com/..." />
+              </div>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="tmActive" checked style="width:16px;height:16px;" />
+              <span>পেজে প্রদর্শন করুন (সক্রিয়)</span>
+            </label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" id="btnSaveTeamMember" class="btn btn-red">সদস্য সংরক্ষণ করুন</button>
+              <button type="button" id="btnResetTeamMember" class="btn btn-outline">নতুন / রিসেট</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px;">সংযুক্ত সদস্য তালিকা</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ক্রম / অবস্থান</th>
+                  <th>ছবি</th>
+                  <th>নাম ও পদবি</th>
+                  <th>যোগাযোগ</th>
+                  <th>অবস্থা</th>
+                  <th>অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="teamMembersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- SITE SETTINGS TAB -->
       <section id="tab-settings" class="tab-panel hidden">
         <h2>Site Branding, Logo &amp; Meta Settings</h2>
@@ -1243,6 +1378,12 @@
         officeHours: '',
         mapEmbedInput: ''
       },
+      about: {
+        enabled: true,
+        pageTitle: 'আমাদের সম্পর্কে',
+        subtitle: ''
+      },
+      teamMembers: [],
       visitors: [],
       subscribers: [],
       users: [],
@@ -1330,6 +1471,7 @@
           homepage: 'হোমপেজ লেআউট',
           settings: 'সাইট, লোগো ও এসইও',
           contact: 'যোগাযোগ ও ম্যাপ',
+          about: 'আমাদের সম্পর্কে',
           social: 'সোশ্যাল মিডিয়া',
           users: 'ব্যবহারকারী ও রোল'
         },
@@ -1343,7 +1485,8 @@
           'tab-ads': 'অ্যাডস্ট্রা (Adsterra) বিজ্ঞাপন ইন্টিগ্রেশন',
           'tab-homepage': 'হোমপেজ কাস্টমাইজেশন ও লেআউট',
           'tab-settings': 'সাইট ব্র্যান্ডিং, লোগো, ImgBB ও মেটা সেটিংস',
-          'tab-contact': 'যোগাযোগ ও আমাদের সম্পর্কে (Contact & About Us)',
+          'tab-contact': 'যোগাযোগ ও আমাদের সম্পর্কে (Contact & Map)',
+          'tab-about': 'আমাদের সম্পর্কে ও টিম ম্যানেজমেন্ট (About Us)',
           'tab-social': 'সোশ্যাল মিডিয়া চ্যানেল',
           'tab-users': 'ব্যবহারকারী, আইপি ও রোল কন্ট্রোল'
         },
@@ -1386,6 +1529,7 @@
           homepage: 'Homepage Layout',
           settings: 'Site, Logo & SEO',
           contact: 'Contact & Map',
+          about: 'About Us Team',
           social: 'Social Media',
           users: 'User & Role Control'
         },
@@ -1399,7 +1543,8 @@
           'tab-ads': 'Adsterra Script Integration',
           'tab-homepage': 'Homepage Customization & Layout',
           'tab-settings': 'Site Branding, Logo & Meta Settings',
-          'tab-contact': 'Contact & About Us Page',
+          'tab-contact': 'Contact & Map Page',
+          'tab-about': 'About Us & Team Management',
           'tab-social': 'Social Media Channels',
           'tab-users': 'User, IP & Role Control'
         },
@@ -1911,10 +2056,11 @@
     });
 
     async function loadAllData() {
-      const [setSnap, atSnap, ctSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, visSnap, notifSnap, usrSnap, admSnap, invSnap, epCatSnap, epEdSnap] = await Promise.all([
+      const [setSnap, atSnap, ctSnap, abSnap, intSnap, divSnap, catSnap, subSnap, mqSnap, artSnap, repSnap, visSnap, notifSnap, usrSnap, admSnap, invSnap, epCatSnap, epEdSnap, tmSnap] = await Promise.all([
         getDoc(doc(db, 'settings', 'site')),
         getDoc(doc(db, 'settings', 'adsterra')).catch(() => null),
         getDoc(doc(db, 'settings', 'contact')).catch(() => null),
+        getDoc(doc(db, 'settings', 'about')).catch(() => null),
         getDoc(doc(db, 'meta', 'admin_integrations')).catch(() => null),
         getDocs(query(collection(db, 'divisions'), limit(50))),
         getDocs(query(collection(db, 'categories'), limit(100))),
@@ -1929,6 +2075,7 @@
         getDocs(query(collection(db, 'admin_invites'), limit(50))),
         getDocs(query(collection(db, 'epaper_categories'), limit(50))).catch(() => ({ docs: [] })),
         getDocs(query(collection(db, 'epaper_editions'), limit(100))).catch(() => ({ docs: [] })),
+        getDocs(query(collection(db, 'team_members'), limit(100))).catch(() => ({ docs: [] })),
       ]);
 
       if (setSnap.exists()) {
@@ -1939,6 +2086,9 @@
       }
       if (ctSnap && ctSnap.exists()) {
         state.contact = { ...state.contact, ...ctSnap.data() };
+      }
+      if (abSnap && abSnap.exists()) {
+        state.about = { ...state.about, ...abSnap.data() };
       }
       if (intSnap && intSnap.exists()) {
         const keyVal = intSnap.data()?.imgbbApiKey || '';
@@ -1958,6 +2108,7 @@
       state.invites = invSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       state.epaperCategories = epCatSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||0)-(b.order||0));
       state.epaperEditions = epEdSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.date||'').localeCompare(a.date||''));
+      state.teamMembers = tmSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||999)-(b.order||999));
 
       renderAll();
     }
@@ -1972,6 +2123,7 @@
       renderEpaperAll();
       renderAdsterraForm();
       renderContactForm();
+      renderAboutAll();
       renderSettingsForms();
       renderSocial();
       renderUsers();
@@ -2906,6 +3058,189 @@
         } finally {
           saveBtn.disabled = false;
           saveBtn.textContent = 'যোগাযোগের তথ্য সংরক্ষণ করুন';
+        }
+      };
+    }
+
+    // ===== ABOUT US & TEAM MEMBERS MANAGEMENT =====
+    function resetTeamMemberForm() {
+      const byId = (id) => document.getElementById(id);
+      if (byId('tmEditId')) byId('tmEditId').value = '';
+      if (byId('tmName')) byId('tmName').value = '';
+      if (byId('tmDesignation')) byId('tmDesignation').value = 'প্রতিষ্ঠাতা ও সিইও';
+      if (byId('tmPhotoUrl')) byId('tmPhotoUrl').value = '';
+      if (byId('tmOrder')) byId('tmOrder').value = String((state.teamMembers || []).length + 1);
+      if (byId('tmBio')) byId('tmBio').value = '';
+      if (byId('tmPhone')) byId('tmPhone').value = '';
+      if (byId('tmEmail')) byId('tmEmail').value = '';
+      if (byId('tmWhatsapp')) byId('tmWhatsapp').value = '';
+      if (byId('tmFacebook')) byId('tmFacebook').value = '';
+      if (byId('tmActive')) byId('tmActive').checked = true;
+      if (byId('tmFormTitle')) byId('tmFormTitle').textContent = 'নতুন সদস্য / কর্মকর্তা যোগ করুন';
+      if (byId('btnSaveTeamMember')) byId('btnSaveTeamMember').textContent = 'সদস্য সংরক্ষণ করুন';
+    }
+
+    function renderAboutAll() {
+      const ab = state.about || {};
+      const byId = (id) => document.getElementById(id);
+      if (byId('abEnabled')) byId('abEnabled').checked = ab.enabled !== false;
+      if (byId('abPageTitle')) byId('abPageTitle').value = ab.pageTitle || 'আমাদের সম্পর্কে';
+      if (byId('abSubtitle')) byId('abSubtitle').value = ab.subtitle || '';
+
+      const tbody = document.getElementById('teamMembersTableBody');
+      if (!tbody) return;
+      const list = (state.teamMembers || []).slice().sort((a, b) => (a.order || 999) - (b.order || 999));
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#737373;padding:18px;">এখনো কোনো সদস্য যোগ করা হয়নি।</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((m, idx) => {
+        const slotLabel = idx === 0
+          ? '<span style="background:#dc2626;color:#fff;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;">শীর্ষ ১</span>'
+          : (idx === 1 || idx === 2)
+            ? '<span style="background:#059669;color:#fff;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;">২য় সারি</span>'
+            : '<span style="background:#404040;color:#fff;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;">৩টি গ্রিড</span>';
+
+        const contacts = [];
+        if (m.phone) contacts.push('📞 ' + esc(m.phone));
+        if (m.email) contacts.push('✉ ' + esc(m.email));
+        if (m.whatsapp) contacts.push('WA');
+        if (m.facebook) contacts.push('FB');
+
+        return '<tr>' +
+          '<td><strong>#' + esc(m.order || idx + 1) + '</strong><br/>' + slotLabel + '</td>' +
+          '<td>' + (m.photoUrl ? '<img src="' + esc(m.photoUrl) + '" style="width:42px;height:42px;border-radius:999px;object-fit:cover;object-position:top;border:1px solid #e5e5e5;" />' : '—') + '</td>' +
+          '<td><strong>' + esc(m.name) + '</strong><div style="font-size:12px;color:#dc2626;font-weight:600;">' + esc(m.designation) + '</div></td>' +
+          '<td style="font-size:12px;color:#525252;">' + (contacts.length ? contacts.join(' · ') : '—') + '</td>' +
+          '<td>' + (m.isActive ? '<span style="color:#059669;font-weight:700;">সক্রিয়</span>' : '<span style="color:#737373;">লুকানো</span>') + '</td>' +
+          '<td>' +
+            '<button type="button" class="btn btn-sm btn-outline" data-edit-tm="' + esc(m.id) + '">সম্পাদনা</button> ' +
+            '<button type="button" class="btn btn-sm btn-red" data-del-tm="' + esc(m.id) + '">মুছুন</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      tbody.querySelectorAll('[data-edit-tm]').forEach((btn) => {
+        btn.onclick = () => {
+          const m = (state.teamMembers || []).find((x) => x.id === btn.dataset.editTm);
+          if (!m) return;
+          byId('tmEditId').value = m.id;
+          byId('tmName').value = m.name || '';
+          byId('tmDesignation').value = m.designation || 'মেম্বার';
+          byId('tmPhotoUrl').value = m.photoUrl || '';
+          byId('tmOrder').value = String(m.order || 1);
+          byId('tmBio').value = m.bio || '';
+          byId('tmPhone').value = m.phone || '';
+          byId('tmEmail').value = m.email || '';
+          byId('tmWhatsapp').value = m.whatsapp || '';
+          byId('tmFacebook').value = m.facebook || '';
+          byId('tmActive').checked = m.isActive !== false;
+          byId('tmFormTitle').textContent = 'সদস্যের তথ্য সম্পাদনা করুন';
+          byId('btnSaveTeamMember').textContent = 'আপডেট করুন';
+          document.getElementById('teamMemberForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+      });
+
+      tbody.querySelectorAll('[data-del-tm]').forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delTm;
+          if (!id || !confirm('এই সদস্যের তথ্য মুছে ফেলতে চান?')) return;
+          try {
+            await deleteDoc(doc(db, 'team_members', id));
+            state.teamMembers = (state.teamMembers || []).filter((x) => x.id !== id);
+            renderAboutAll();
+            toast('সদস্য মুছে ফেলা হয়েছে।');
+          } catch (err) {
+            toast('মুছতে ব্যর্থ: ' + (err?.message || ''));
+          }
+        };
+      });
+    }
+
+    const aboutSettingsFormEl = document.getElementById('aboutSettingsForm');
+    if (aboutSettingsFormEl) {
+      aboutSettingsFormEl.onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btnSaveAboutSettings');
+        btn.disabled = true;
+        btn.textContent = 'সংরক্ষণ হচ্ছে...';
+        try {
+          const payload = {
+            enabled: document.getElementById('abEnabled').checked,
+            pageTitle: (document.getElementById('abPageTitle').value.trim() || 'আমাদের সম্পর্কে').slice(0, 120),
+            subtitle: document.getElementById('abSubtitle').value.trim().slice(0, 300),
+            updatedAt: serverTimestamp(),
+            updatedBy: state.user.uid
+          };
+          await setDoc(doc(db, 'settings', 'about'), payload);
+          state.about = payload;
+          toast('আমাদের সম্পর্কে পেজ সেটিংস সংরক্ষিত হয়েছে!');
+        } catch (err) {
+          toast('সংরক্ষণ ব্যর্থ: ' + (err?.message || ''));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'পেজ সেটিংস সংরক্ষণ করুন';
+        }
+      };
+    }
+
+    const resetTmBtn = document.getElementById('btnResetTeamMember');
+    if (resetTmBtn) {
+      resetTmBtn.onclick = resetTeamMemberForm;
+    }
+
+    const teamMemberFormEl = document.getElementById('teamMemberForm');
+    if (teamMemberFormEl) {
+      teamMemberFormEl.onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btnSaveTeamMember');
+        btn.disabled = true;
+        try {
+          const editId = document.getElementById('tmEditId').value.trim();
+          const name = document.getElementById('tmName').value.trim().slice(0, 120);
+          const designation = document.getElementById('tmDesignation').value.trim().slice(0, 100);
+          if (!name || !designation) {
+            toast('নাম ও পদবি দেওয়া বাধ্যতামূলক।');
+            return;
+          }
+          const orderNum = Math.max(0, Math.min(10000, parseInt(document.getElementById('tmOrder').value, 10) || 1));
+          const payload = {
+            name,
+            designation,
+            bio: document.getElementById('tmBio').value.trim().slice(0, 800),
+            photoUrl: document.getElementById('tmPhotoUrl').value.trim().slice(0, 1000),
+            phone: document.getElementById('tmPhone').value.trim().slice(0, 60),
+            email: document.getElementById('tmEmail').value.trim().slice(0, 160),
+            whatsapp: document.getElementById('tmWhatsapp').value.trim().slice(0, 120),
+            facebook: document.getElementById('tmFacebook').value.trim().slice(0, 300),
+            order: orderNum,
+            isActive: document.getElementById('tmActive').checked,
+            updatedAt: serverTimestamp()
+          };
+          if (editId) {
+            await updateDoc(doc(db, 'team_members', editId), payload);
+            state.teamMembers = (state.teamMembers || []).map((x) =>
+              x.id === editId ? { ...x, ...payload } : x
+            );
+            toast('সদস্যের তথ্য আপডেট হয়েছে!');
+          } else {
+            const newId = 'tm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const createPayload = {
+              ...payload,
+              createdAt: serverTimestamp()
+            };
+            await setDoc(doc(db, 'team_members', newId), createPayload);
+            state.teamMembers = [...(state.teamMembers || []), { id: newId, ...createPayload }];
+            toast('নতুন সদস্য সফলভাবে যোগ হয়েছে!');
+          }
+          state.teamMembers.sort((a, b) => (a.order || 999) - (b.order || 999));
+          resetTeamMemberForm();
+          renderAboutAll();
+        } catch (err) {
+          toast('সংরক্ষণ ব্যর্থ: ' + (err?.message || ''));
+        } finally {
+          btn.disabled = false;
         }
       };
     }
