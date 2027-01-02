@@ -1063,7 +1063,7 @@
             <button type="button" id="btnEpMapClose" class="btn btn-sm btn-outline" style="color:#fff;border-color:#525252;">বন্ধ করুন</button>
           </div>
         </div>
-        <div style="flex:1;overflow:auto;display:grid;grid-template-columns:1fr 270px;gap:12px;padding:12px;align-items:start;">
+        <div style="flex:1;overflow:auto;display:grid;grid-template-columns:1fr 315px;gap:12px;padding:12px;align-items:start;">
           <div style="background:#1c1c1c;padding:12px;border-radius:8px;overflow:auto;min-height:80vh;">
             <div id="epMapCanvasWrap" style="position:relative;width:100%;max-width:1200px;margin:0 auto;user-select:none;touch-action:none;cursor:crosshair;background:#fff;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
               <img id="epMapImg" src="" alt="Page mapping" draggable="false" style="width:100%;height:auto;display:block;pointer-events:none;" />
@@ -1072,10 +1072,13 @@
             </div>
           </div>
           <div style="background:#ffffff;color:#0a0a0a;padding:12px;border-radius:8px;max-height:calc(100vh - 96px);overflow:auto;position:sticky;top:0;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <strong style="font-size:13px;">চিহ্নিত অংশ (<span id="epMapListCount">0</span>)</strong>
               <button type="button" id="btnEpMapClear" class="btn btn-sm btn-red">সব মুছুন</button>
             </div>
+            <p style="font-size:11px;color:#4b5563;background:#ecfdf5;border:1px solid #a7f3d0;padding:6px 8px;border-radius:6px;margin:0 0 10px;line-height:1.45;">
+              🔗 <b>একাধিক পাতার অংশ মার্জ:</b> যেকোনো বক্সে ক্লিক করে একই <b>মার্জ গ্রুপ</b> ও <b>সিরিয়াল (১, ২, ৩...)</b> দিন। সাইটে যেকোনো অংশে চাপ দিলে সব অংশ সিরিয়াল অনুযায়ী একসাথে দেখাবে।
+            </p>
             <div id="epMapHotspotsList" style="display:grid;gap:8px;"></div>
           </div>
         </div>
@@ -4694,14 +4697,22 @@
 
         epDraftPages.forEach((p, idx) => {
           const safePid = /^[a-zA-Z0-9_\-]+$/.test(p.id || '') ? p.id : ('pg_' + (idx + 1) + '_' + Date.now());
-          const cleanHotspots = (Array.isArray(p.hotspots) ? p.hotspots : []).slice(0, 40).map((h, hIdx) => ({
-            id: String(h.id || ('hs_' + hIdx)),
-            title: String(h.title || '').slice(0, 140),
-            x: Number(Number(h.x || 0).toFixed(2)),
-            y: Number(Number(h.y || 0).toFixed(2)),
-            width: Number(Number(h.width || 10).toFixed(2)),
-            height: Number(Number(h.height || 10).toFixed(2))
-          }));
+          const cleanHotspots = (Array.isArray(p.hotspots) ? p.hotspots : []).slice(0, 40).map((h, hIdx) => {
+            const baseHs = {
+              id: String(h.id || ('hs_' + hIdx)),
+              title: String(h.title || '').slice(0, 140),
+              x: Number(Number(h.x || 0).toFixed(2)),
+              y: Number(Number(h.y || 0).toFixed(2)),
+              width: Number(Number(h.width || 10).toFixed(2)),
+              height: Number(Number(h.height || 10).toFixed(2))
+            };
+            const grp = String(h.linkGroupId || '').trim().slice(0, 60);
+            if (grp) {
+              baseHs.linkGroupId = grp;
+              baseHs.linkOrder = Math.max(1, Math.min(40, Math.round(Number(h.linkOrder || 1))));
+            }
+            return baseHs;
+          });
           batch.set(doc(db, 'epaper_editions', edRef.id, 'pages', safePid), {
             pageNumber: idx + 1,
             imageUrl: String(p.imageUrl || '').slice(0, 2000),
@@ -4762,11 +4773,40 @@
       renderEpMapHotspots();
     }
 
+    function collectAllEditionMergeGroups() {
+      const map = new Map();
+      epDraftPages.forEach((pg, pIdx) => {
+        const list = pIdx === epMapPageIndex ? epMapTempHotspots : (Array.isArray(pg.hotspots) ? pg.hotspots : []);
+        list.forEach((hs, hIdx) => {
+          const gid = String(hs.linkGroupId || '').trim();
+          if (!gid) return;
+          if (!map.has(gid)) map.set(gid, []);
+          map.get(gid).push({
+            groupId: gid,
+            order: Math.max(1, Math.round(Number(hs.linkOrder || 1))),
+            pageNumber: pIdx + 1,
+            pageIdx: pIdx,
+            hsIdx: hIdx,
+            id: hs.id,
+            title: hs.title || '',
+            isCurrent: pIdx === epMapPageIndex && hIdx === epMapSelectedIdx
+          });
+        });
+      });
+      map.forEach((arr) => {
+        arr.sort((a, b) => (a.order - b.order) || (a.pageNumber - b.pageNumber));
+      });
+      return map;
+    }
+
     function renderEpMapHotspots() {
       const layer = document.getElementById('epMapBoxesLayer');
       const list = document.getElementById('epMapHotspotsList');
       const cnt = document.getElementById('epMapListCount');
       if (cnt) cnt.textContent = String(epMapTempHotspots.length);
+
+      const groupMap = collectAllEditionMergeGroups();
+      const groupKeys = Array.from(groupMap.keys());
 
       const handles = [
         ['nw', 'top:-6px;left:-6px;cursor:nwse-resize;'],
@@ -4781,23 +4821,68 @@
 
       layer.innerHTML = epMapTempHotspots.map((h, i) => {
         const isSel = i === epMapSelectedIdx;
-        const borderCol = isSel ? '#2563eb' : '#dc2626';
-        const bgCol = isSel ? 'rgba(37,99,235,0.16)' : 'rgba(220,38,38,0.10)';
+        const gid = String(h.linkGroupId || '').trim();
+        const borderCol = isSel ? '#2563eb' : (gid ? '#059669' : '#dc2626');
+        const bgCol = isSel ? 'rgba(37,99,235,0.16)' : (gid ? 'rgba(5,150,105,0.14)' : 'rgba(220,38,38,0.10)');
+        const badgeText = gid ? ('#' + (i + 1) + ' · 🔗' + esc(gid) + ' (ক্রম ' + Math.max(1, Math.round(Number(h.linkOrder || 1))) + ')') : String(i + 1);
         const hHtml = isSel
           ? handles.map(([dir, st]) =>
               '<div data-hs-handle="' + dir + '" data-hs-idx="' + i + '" style="position:absolute;width:12px;height:12px;border-radius:3px;background:#2563eb;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);' + st + '"></div>'
             ).join('')
           : '';
         return '<div data-hs-box="' + i + '" style="position:absolute;left:' + h.x + '%;top:' + h.y + '%;width:' + h.width + '%;height:' + h.height + '%;border:2px solid ' + borderCol + ';background:' + bgCol + ';box-sizing:border-box;cursor:move;touch-action:none;">' +
-          '<span style="position:absolute;top:0;left:0;background:' + borderCol + ';color:#fff;font-size:11px;font-weight:700;padding:1px 6px;pointer-events:none;">' + (i + 1) + '</span>' +
+          '<span style="position:absolute;top:0;left:0;background:' + borderCol + ';color:#fff;font-size:10px;font-weight:700;padding:1px 6px;pointer-events:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;">' + badgeText + '</span>' +
           hHtml + '</div>';
       }).join('');
 
       list.innerHTML = epMapTempHotspots.map((h, i) => {
         const isSel = i === epMapSelectedIdx;
-        return '<div data-hs-card="' + i + '" style="border:2px solid ' + (isSel ? '#2563eb' : '#e5e5e5') + ';padding:8px;border-radius:8px;background:' + (isSel ? '#eff6ff' : '#fafafa') + ';cursor:pointer;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-          '<strong style="font-size:12px;color:' + (isSel ? '#1d4ed8' : '#111') + ';">#' + (i + 1) + ' (' + Math.round(h.width) + '%×' + Math.round(h.height) + '%)</strong>' +
+        const gid = String(h.linkGroupId || '').trim();
+        const ord = Math.max(1, Math.round(Number(h.linkOrder || 1)));
+        const members = gid ? (groupMap.get(gid) || []) : [];
+
+        let mergePanelHtml = '';
+        if (isSel) {
+          const optsHtml =
+            '<option value=""' + (!gid ? ' selected' : '') + '>আলাদা অংশ (মার্জ নেই)</option>' +
+            groupKeys.map((gk) => {
+              const gItems = groupMap.get(gk) || [];
+              const firstItem = gItems[0];
+              const summary = firstItem && firstItem.title ? (' — ' + firstItem.title.slice(0, 18)) : '';
+              return '<option value="' + esc(gk) + '"' + (gid === gk ? ' selected' : '') + '>🔗 ' + esc(gk) + ' (' + gItems.length + 'টি অংশ' + esc(summary) + ')</option>';
+            }).join('') +
+            '<option value="__NEW__">+ নতুন মার্জ গ্রুপ তৈরি করুন...</option>';
+
+          const membersHtml = members.length > 0
+            ? '<div style="margin-top:6px;border:1px solid #a7f3d0;background:#ecfdf5;border-radius:6px;padding:6px 7px;font-size:10px;line-height:1.5;">' +
+              '<div style="font-weight:700;color:#065f46;margin-bottom:2px;">এই মার্জড নিউজের সিরিয়াল:</div>' +
+              members.map((m) =>
+                '<div style="color:' + (m.isCurrent ? '#1d4ed8;font-weight:700' : '#065f46') + ';">' +
+                m.order + '. পাতা ' + m.pageNumber + (m.title ? ' — ' + esc(m.title.slice(0, 26)) : '') + (m.isCurrent ? ' (এই অংশ)' : '') +
+                '</div>'
+              ).join('') +
+              '</div>'
+            : '';
+
+          mergePanelHtml =
+            '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;">' +
+            '<label style="display:block;font-size:11px;font-weight:700;color:#065f46;margin-bottom:3px;">🔗 মার্জ গ্রুপ (একাধিক পাতা যুক্ত করুন)</label>' +
+            '<select data-grp-sel="' + i + '" style="width:100%;font-size:11px;padding:5px 6px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;">' + optsHtml + '</select>' +
+            (gid ? (
+              '<div style="display:grid;grid-template-columns:1fr 78px;gap:6px;margin-top:6px;align-items:end;">' +
+              '<label style="font-size:10px;font-weight:600;color:#374151;">গ্রুপের নাম' +
+              '<input type="text" data-grp-name="' + i + '" value="' + esc(gid) + '" maxlength="60" style="width:100%;padding:4px 6px;font-size:11px;margin-top:2px;border:1px solid #cbd5e1;border-radius:4px;" /></label>' +
+              '<label style="font-size:10px;font-weight:600;color:#374151;">সিরিয়াল (১=উপরে)' +
+              '<input type="number" min="1" max="40" data-grp-order="' + i + '" value="' + ord + '" style="width:100%;padding:4px 6px;font-size:11px;margin-top:2px;border:1px solid #cbd5e1;border-radius:4px;" /></label>' +
+              '</div>'
+            ) : '') +
+            membersHtml +
+            '</div>';
+        }
+
+        return '<div data-hs-card="' + i + '" style="border:2px solid ' + (isSel ? '#2563eb' : (gid ? '#10b981' : '#e5e5e5')) + ';padding:8px;border-radius:8px;background:' + (isSel ? '#eff6ff' : (gid ? '#f0fdf4' : '#fafafa')) + ';cursor:pointer;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px;">' +
+          '<strong style="font-size:12px;color:' + (isSel ? '#1d4ed8' : (gid ? '#065f46' : '#111')) + ';">#' + (i + 1) + ' (' + Math.round(h.width) + '%×' + Math.round(h.height) + '%)' + (gid ? ' · 🔗' + esc(gid) + ' [' + ord + ']' : '') + '</strong>' +
           '<button type="button" class="btn btn-sm btn-red" data-del-ephs="' + i + '">মুছুন</button></div>' +
           '<input type="text" data-title-ephs="' + i + '" value="' + esc(h.title || '') + '" placeholder="সংবাদের শিরোনাম (ঐচ্ছিক)" style="width:100%;font-size:12px;padding:5px 8px;margin-bottom:' + (isSel ? '6px' : '0') + ';" />' +
           (isSel ? (
@@ -4806,14 +4891,14 @@
             '<label>Y% <input type="number" step="0.5" min="0" max="98" data-num-ephs="y" data-num-idx="' + i + '" value="' + h.y + '" style="width:100%;padding:2px 4px;font-size:11px;" /></label>' +
             '<label>W% <input type="number" step="0.5" min="2" max="100" data-num-ephs="width" data-num-idx="' + i + '" value="' + h.width + '" style="width:100%;padding:2px 4px;font-size:11px;" /></label>' +
             '<label>H% <input type="number" step="0.5" min="2" max="100" data-num-ephs="height" data-num-idx="' + i + '" value="' + h.height + '" style="width:100%;padding:2px 4px;font-size:11px;" /></label>' +
-            '</div>'
+            '</div>' + mergePanelHtml
           ) : '') +
           '</div>';
       }).join('') || '<p style="font-size:12px;color:#6b7280;margin:0;">ছবির ওপর মাউস/আঙুল টেনে বক্স তৈরি করুন অথবা উপরে <b>অটো ডিটেক্ট ম্যাপিং</b> ক্লিক করুন।</p>';
 
       list.querySelectorAll('[data-hs-card]').forEach(c => {
         c.onclick = (ev) => {
-          if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'BUTTON') return;
+          if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'BUTTON' || ev.target.tagName === 'SELECT') return;
           epMapSelectedIdx = Number(c.dataset.hsCard);
           renderEpMapHotspots();
         };
@@ -4832,6 +4917,64 @@
         inp.oninput = () => {
           const idx = Number(inp.dataset.titleEphs);
           if (epMapTempHotspots[idx]) epMapTempHotspots[idx].title = inp.value;
+        };
+      });
+      list.querySelectorAll('[data-grp-sel]').forEach(sel => {
+        sel.onchange = () => {
+          const idx = Number(sel.dataset.grpSel);
+          const item = epMapTempHotspots[idx];
+          if (!item) return;
+          const val = sel.value;
+          if (!val) {
+            delete item.linkGroupId;
+            delete item.linkOrder;
+          } else if (val === '__NEW__') {
+            let n = groupKeys.length + 1;
+            let nextName = 'news-' + n;
+            while (groupMap.has(nextName)) { n++; nextName = 'news-' + n; }
+            const custom = prompt('মার্জ গ্রুপের নাম দিন (যেমন: news-1 বা budget):', nextName);
+            const cleaned = (custom || '').trim().slice(0, 60);
+            if (!cleaned) {
+              renderEpMapHotspots();
+              return;
+            }
+            item.linkGroupId = cleaned;
+            const existing = groupMap.get(cleaned) || [];
+            const maxOrd = existing.reduce((mx, m) => Math.max(mx, m.order), 0);
+            item.linkOrder = maxOrd + 1;
+          } else {
+            item.linkGroupId = val;
+            const existing = groupMap.get(val) || [];
+            const maxOrd = existing.reduce((mx, m) => Math.max(mx, m.order), 0);
+            item.linkOrder = maxOrd + 1;
+          }
+          renderEpMapHotspots();
+        };
+      });
+      list.querySelectorAll('[data-grp-name]').forEach(inp => {
+        inp.onchange = () => {
+          const idx = Number(inp.dataset.grpName);
+          const item = epMapTempHotspots[idx];
+          if (!item) return;
+          const val = inp.value.trim().slice(0, 60);
+          if (!val) {
+            delete item.linkGroupId;
+            delete item.linkOrder;
+          } else {
+            item.linkGroupId = val;
+            if (!item.linkOrder) item.linkOrder = 1;
+          }
+          renderEpMapHotspots();
+        };
+      });
+      list.querySelectorAll('[data-grp-order]').forEach(inp => {
+        inp.onchange = () => {
+          const idx = Number(inp.dataset.grpOrder);
+          const item = epMapTempHotspots[idx];
+          if (!item) return;
+          const v = Math.max(1, Math.min(40, Math.round(Number(inp.value) || 1)));
+          item.linkOrder = v;
+          renderEpMapHotspots();
         };
       });
       list.querySelectorAll('[data-num-ephs]').forEach(inp => {
