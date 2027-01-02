@@ -137,17 +137,47 @@
     }
     .hidden { display: none !important; }
     .inline-checks { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin: 12px 0; font-size: 13px; }
-    .rte-box { border: 1px solid #d4d4d4; background: #fff; }
-    .rte-toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; background: #f8f8f8; border-bottom: 1px solid #e5e5e5; }
-    .rte-btn { border: 1px solid #d4d4d4; background: #fff; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; color: #171717; }
-    .rte-btn:hover { border-color: #0a0a0a; background: #f3f4f6; }
-    .rte-surface { min-height: 260px; max-height: 520px; overflow-y: auto; padding: 14px; font-size: 14px; line-height: 1.75; outline: none; }
+    .rte-box { border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .rte-box:focus-within { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+    .rte-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; background: #f3f4f6; border-bottom: 1px solid #d1d5db; position: sticky; top: 0; z-index: 5; }
+    .rte-group { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px; background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; }
+    .rte-sep { width: 1px; height: 22px; background: #d1d5db; margin: 0 2px; }
+    .rte-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px; border: 1px solid transparent; border-radius: 4px; background: transparent; padding: 0 6px; font-size: 11px; font-weight: 600; cursor: pointer; color: #1f2937; gap: 3px; line-height: 1; transition: background 0.12s, color 0.12s, border-color 0.12s; }
+    .rte-btn:hover { background: #e5e7eb; border-color: #d1d5db; color: #0a0a0a; }
+    .rte-btn.active { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
+    .rte-btn-accent { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+    .rte-btn-accent:hover { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+    .rte-select { height: 26px; border: 1px solid #d1d5db; border-radius: 4px; background: #fff; padding: 0 6px; font-size: 11px; font-weight: 600; color: #111827; cursor: pointer; outline: none; max-width: 126px; }
+    .rte-select:focus { border-color: #2563eb; }
+    .rte-color-btn { display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 5px; border: 1px solid transparent; border-radius: 4px; font-size: 11px; font-weight: 700; color: #1f2937; cursor: pointer; position: relative; }
+    .rte-color-btn:hover { background: #e5e7eb; border-color: #d1d5db; }
+    .rte-color-btn input[type="color"] { width: 16px; height: 16px; padding: 0; border: 1px solid #9ca3af; border-radius: 2px; background: transparent; cursor: pointer; }
+    .rte-surface { min-height: 320px; max-height: 580px; overflow-y: auto; padding: 18px 20px; font-size: 15px; line-height: 1.8; outline: none; color: #111827; background: #fff; }
+    .rte-surface:empty::before { content: attr(data-placeholder); color: #9ca3af; pointer-events: none; }
+    .rte-surface p { margin: 0 0 12px; }
+    .rte-surface h2 { font-size: 1.45em; font-weight: 700; margin: 18px 0 8px; line-height: 1.3; }
+    .rte-surface h3 { font-size: 1.25em; font-weight: 700; margin: 15px 0 6px; line-height: 1.35; }
+    .rte-surface h4 { font-size: 1.08em; font-weight: 700; margin: 12px 0 5px; line-height: 1.4; }
+    .rte-surface blockquote { border-left: 3px solid #dc2626; background: #fafafa; padding: 8px 14px; margin: 12px 0; font-style: italic; color: #374151; }
+    .rte-surface ul { list-style: disc; padding-left: 24px; margin: 8px 0 12px; }
+    .rte-surface ol { list-style: decimal; padding-left: 24px; margin: 8px 0 12px; }
+    .rte-surface hr { border: 0; border-top: 1px solid #d1d5db; margin: 16px 0; }
+    .rte-surface a { color: #dc2626; text-decoration: underline; }
+    .rte-surface a[href^="/epaper"], .rte-surface a[href^="/news/"] { background: #ecfdf5; color: #047857; padding: 1px 6px; border-radius: 4px; border: 1px dashed #10b981; font-weight: 600; text-decoration: none; }
     .rte-surface img { max-width: 100%; height: auto; border: 1px solid #e5e5e5; margin: 10px 0; }
     .rte-surface table { width: 100%; border-collapse: collapse; margin: 12px 0; }
     .rte-surface th, .rte-surface td { border: 1px solid #d4d4d4; padding: 6px 10px; text-align: left; }
     .rte-surface th { background: #f5f5f5; }
     .rte-surface .embed-responsive { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; margin: 12px 0; background: #0a0a0a; }
     .rte-surface .embed-responsive iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .rte-statusbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 12px; background: #f3f4f6; border-top: 1px solid #d1d5db; font-size: 11px; color: #4b5563; }
+    .rte-statusbar strong { color: #111827; }
+    .rte-link-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .rte-link-modal { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 10px; border: 1px solid #d1d5db; box-shadow: 0 20px 50px rgba(0,0,0,0.25); padding: 16px; }
+    .rte-pick-list { max-height: 190px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px; margin-top: 8px; }
+    .rte-pick-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #f3f4f6; background: #fff; padding: 8px 10px; cursor: pointer; font-size: 12px; color: #111827; }
+    .rte-pick-item:hover { background: #eff6ff; }
+    .rte-pick-item img { width: 40px; height: 32px; object-fit: cover; border-radius: 4px; flex-shrink: 0; background: #f3f4f6; }
     .check-grid { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 10px; border: 1px solid #e5e5e5; background: #fafafa; }
     .check-grid label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; font-size: 12px; cursor: pointer; }
     .url-upload-row { display: flex; gap: 8px; align-items: stretch; }
@@ -425,33 +455,127 @@
             </div>
 
             <div class="form-row">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <label style="margin:0;">Article Content (Rich Text Editor — paste YouTube link to auto-embed) *</label>
-                <button type="button" id="btnToggleHtmlMode" class="rte-btn">HTML Source</button>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+                <label style="margin:0;">Article Content (MS Word-style Editor — paste YouTube link or insert News/E-Paper card) *</label>
+                <button type="button" id="btnToggleHtmlMode" class="rte-btn" style="border-color:#d1d5db;background:#fff;">HTML Source</button>
               </div>
               <div class="rte-box">
-                <div class="rte-toolbar">
-                  <button type="button" class="rte-btn" data-cmd="bold"><b>B</b></button>
-                  <button type="button" class="rte-btn" data-cmd="italic"><i>I</i></button>
-                  <button type="button" class="rte-btn" data-cmd="underline"><u>U</u></button>
-                  <button type="button" class="rte-btn" data-block="H2">H2</button>
-                  <button type="button" class="rte-btn" data-block="H3">H3</button>
-                  <button type="button" class="rte-btn" data-block="P">P</button>
-                  <button type="button" class="rte-btn" data-block="BLOCKQUOTE">Quote</button>
-                  <button type="button" class="rte-btn" data-cmd="insertUnorderedList">• List</button>
-                  <button type="button" class="rte-btn" data-cmd="insertOrderedList">1. List</button>
-                  <button type="button" class="rte-btn" data-cmd="justifyLeft">Align Left</button>
-                  <button type="button" class="rte-btn" data-cmd="justifyCenter">Align Center</button>
-                  <button type="button" class="rte-btn" data-cmd="justifyRight">Align Right</button>
-                  <button type="button" class="rte-btn" data-cmd="justifyFull">Justify</button>
-                  <button type="button" class="rte-btn" id="btnRteLink">+ Link</button>
-                  <button type="button" class="rte-btn" id="btnRteImage">+ Image URL</button>
-                  <button type="button" class="rte-btn" id="btnRteUploadImage">+ Upload Photo</button>
-                  <button type="button" class="rte-btn" id="btnRteTable">+ Table</button>
-                  <button type="button" class="rte-btn" id="btnRteYoutube" style="color:#dc2626;border-color:#dc2626;">+ YouTube</button>
+                <div class="rte-toolbar" id="rteToolbar">
+                  <div class="rte-group">
+                    <button type="button" class="rte-btn" id="btnRteUndo" title="Undo (Ctrl+Z)">↶</button>
+                    <button type="button" class="rte-btn" id="btnRteRedo" title="Redo (Ctrl+Y)">↷</button>
+                  </div>
+
+                  <div class="rte-group">
+                    <select id="rteBlockSelect" class="rte-select" title="Paragraph Style">
+                      <option value="P">Normal (P)</option>
+                      <option value="H2">Heading 1 (H2)</option>
+                      <option value="H3">Heading 2 (H3)</option>
+                      <option value="H4">Heading 3 (H4)</option>
+                      <option value="BLOCKQUOTE">Quote</option>
+                    </select>
+                    <select id="rteFontSizeSelect" class="rte-select" title="Font Size" style="max-width:86px;">
+                      <option value="">Size</option>
+                      <option value="13px">13px</option>
+                      <option value="15px">15px</option>
+                      <option value="17px">17px</option>
+                      <option value="20px">20px</option>
+                      <option value="24px">24px</option>
+                      <option value="30px">30px</option>
+                    </select>
+                  </div>
+
+                  <div class="rte-group">
+                    <button type="button" class="rte-btn" data-toggle="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+                    <button type="button" class="rte-btn" data-toggle="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+                    <button type="button" class="rte-btn" data-toggle="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+                    <button type="button" class="rte-btn" data-toggle="strikeThrough" title="Strikethrough"><s>S</s></button>
+                    <button type="button" class="rte-btn" data-toggle="subscript" title="Subscript">X<sub>2</sub></button>
+                    <button type="button" class="rte-btn" data-toggle="superscript" title="Superscript">X<sup>2</sup></button>
+                    <button type="button" class="rte-btn" id="btnRteClearFormat" title="Clear all formatting / normalize text">T<sub>x</sub></button>
+                  </div>
+
+                  <div class="rte-group">
+                    <label class="rte-color-btn" title="Text Color">
+                      <span style="border-bottom:2px solid #dc2626;padding:0 1px;">A</span>
+                      <input type="color" id="rteForeColor" value="#111827" />
+                    </label>
+                    <label class="rte-color-btn" title="Highlight Color">
+                      <span style="background:#fef08a;padding:0 2px;border-radius:2px;">H</span>
+                      <input type="color" id="rteBackColor" value="#fef08a" />
+                    </label>
+                  </div>
+
+                  <div class="rte-group">
+                    <button type="button" class="rte-btn" data-align="left" title="Align Left">⯇</button>
+                    <button type="button" class="rte-btn" data-align="center" title="Align Center">≡</button>
+                    <button type="button" class="rte-btn" data-align="right" title="Align Right">⯈</button>
+                    <button type="button" class="rte-btn" data-align="justify" title="Justify">▤</button>
+                  </div>
+
+                  <div class="rte-group">
+                    <button type="button" class="rte-btn" data-cmd="insertUnorderedList" title="Bullet List">• List</button>
+                    <button type="button" class="rte-btn" data-cmd="insertOrderedList" title="Numbered List">1. List</button>
+                    <button type="button" class="rte-btn" data-cmd="outdent" title="Decrease Indent">⇤</button>
+                    <button type="button" class="rte-btn" data-cmd="indent" title="Increase Indent">⇥</button>
+                  </div>
+
+                  <div class="rte-group">
+                    <button type="button" class="rte-btn" id="btnRteLink" title="Insert or Edit Link / Internal Preview Card">🔗 Link</button>
+                    <button type="button" class="rte-btn" id="btnRteImage" title="Insert Image URL">🖼 URL</button>
+                    <button type="button" class="rte-btn" id="btnRteUploadImage" title="Upload Photo">⬆ Photo</button>
+                    <button type="button" class="rte-btn" id="btnRteTable" title="Insert Table">▦ Table</button>
+                    <button type="button" class="rte-btn" id="btnRteHr" title="Insert Divider Line">―</button>
+                    <button type="button" class="rte-btn rte-btn-accent" id="btnRteYoutube" title="Embed YouTube Video">▶ YouTube</button>
+                  </div>
                 </div>
-                <div id="artEditor" class="rte-surface" contenteditable="true" data-placeholder="Write your news report here..."></div>
-                <textarea id="artContent" maxlength="120000" class="hidden" style="min-height:260px;border:none;font-family:monospace;font-size:12px;" placeholder="Raw HTML content..."></textarea>
+                <div id="artEditor" class="rte-surface" contenteditable="true" data-placeholder="এখানে আপনার খবর লিখুন... (উপরের টুলবার দিয়ে MS Word-এর মতো ফরম্যাট করুন)"></div>
+                <textarea id="artContent" maxlength="120000" class="hidden" style="min-height:320px;border:none;font-family:monospace;font-size:12px;padding:12px;" placeholder="Raw HTML content..."></textarea>
+                <div class="rte-statusbar">
+                  <div>
+                    Block: <strong id="rteStatusBlock">Normal (P)</strong> &nbsp;|&nbsp;
+                    Words: <strong id="rteStatusWords">0</strong> &nbsp;|&nbsp;
+                    Chars: <strong id="rteStatusChars">0</strong>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <button type="button" id="btnRteNormalize" class="rte-btn" style="height:22px;border-color:#d1d5db;background:#fff;">Reset Paragraph</button>
+                  </div>
+                </div>
+              </div>
+              <p class="small" style="margin-top:4px;color:#6b7280;">Tip: আমাদের সাইটের যেকোনো <code>/epaper/...</code> বা <code>/news/...</code> লিংক দিলে নিউজ পেজে সেটি স্বয়ংক্রিয়ভাবে ছবিসহ সুন্দর প্রিভিউ বক্স হিসেবে দেখাবে।</p>
+            </div>
+
+            <!-- Inline Link & Internal News/E-Paper Preview Card Picker Modal -->
+            <div id="rteLinkModal" class="rte-link-overlay hidden">
+              <div class="rte-link-modal">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <strong style="font-size:14px;">Insert / Edit Link</strong>
+                  <button type="button" id="btnRteLinkClose" class="rte-btn" style="border-color:#d1d5db;">✕</button>
+                </div>
+                <div style="display:flex;gap:6px;margin-bottom:10px;">
+                  <button type="button" class="rte-btn active" data-linktab="custom" id="tabLinkCustom" style="border-color:#d1d5db;">Custom URL</button>
+                  <button type="button" class="rte-btn" data-linktab="news" id="tabLinkNews" style="border-color:#d1d5db;">Pick News</button>
+                  <button type="button" class="rte-btn" data-linktab="epaper" id="tabLinkEpaper" style="border-color:#d1d5db;">Pick E-Paper</button>
+                </div>
+                <div id="rteLinkPickerWrap" class="hidden" style="margin-bottom:10px;">
+                  <input type="text" id="rteLinkSearch" placeholder="Search title..." style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;" />
+                  <div id="rteLinkPickList" class="rte-pick-list"></div>
+                </div>
+                <div style="margin-bottom:8px;">
+                  <label style="font-size:11px;font-weight:700;display:block;margin-bottom:3px;">Link / Card Top Title</label>
+                  <input type="text" id="rteLinkText" placeholder="যেমন: আজকের ই-পেপার পড়ুন" style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" />
+                </div>
+                <div style="margin-bottom:12px;">
+                  <label style="font-size:11px;font-weight:700;display:block;margin-bottom:3px;">URL (https://..., /epaper/..., or /news/...)</label>
+                  <input type="text" id="rteLinkUrl" placeholder="/epaper/edition-id or https://..." style="width:100%;padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" />
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <button type="button" id="btnRteLinkRemove" class="rte-btn rte-btn-accent hidden">Remove Link</button>
+                  <div style="margin-left:auto;display:flex;gap:6px;">
+                    <button type="button" id="btnRteLinkCancel" class="btn btn-secondary" style="padding:6px 12px;font-size:12px;">Cancel</button>
+                    <button type="button" id="btnRteLinkApply" class="btn btn-primary" style="padding:6px 14px;font-size:12px;">Apply Link</button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -474,8 +598,13 @@
                 <span>Status:</span>
                 <select id="artStatus" style="width:auto;">
                   <option value="published">Published</option>
+                  <option value="scheduled">Scheduled (নির্ধারিত সময়)</option>
                   <option value="draft">Draft</option>
                 </select>
+              </div>
+              <div id="artScheduledAtWrap" class="hidden" style="display:inline-flex;align-items:center;gap:8px;">
+                <span>প্রকাশের সময়:</span>
+                <input type="datetime-local" id="artScheduledAt" style="width:auto;" />
               </div>
             </div>
 
@@ -860,8 +989,13 @@
                 <label>স্ট্যাটাস</label>
                 <select id="epEdStatus">
                   <option value="published">প্রকাশিত (Published)</option>
+                  <option value="scheduled">সিডিউলড (Scheduled)</option>
                   <option value="draft">ড্রাফট (Draft)</option>
                 </select>
+              </div>
+              <div class="form-row hidden" id="epEdScheduledAtWrap">
+                <label>প্রকাশের নির্ধারিত তারিখ ও সময় *</label>
+                <input type="datetime-local" id="epEdScheduledAt" />
               </div>
             </div>
 
@@ -1269,7 +1403,7 @@
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
     import {
       getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc,
-      query, where, limit, serverTimestamp, writeBatch
+      query, where, limit, serverTimestamp, Timestamp, writeBatch
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 
     const DEFAULT_CFG = {
@@ -1712,10 +1846,22 @@
       }
     };
 
-    // Rich Text WYSIWYG Editor Helpers
+    // MS Word-style Rich Text WYSIWYG Editor Engine
     let htmlSourceMode = false;
+    let savedRteRange = null;
+    let activeLinkTab = 'custom';
     const editorEl = document.getElementById('artEditor');
     const sourceEl = document.getElementById('artContent');
+    const rteBlockSelect = document.getElementById('rteBlockSelect');
+    const rteFontSizeSelect = document.getElementById('rteFontSizeSelect');
+    const rteStatusBlock = document.getElementById('rteStatusBlock');
+    const rteStatusWords = document.getElementById('rteStatusWords');
+    const rteStatusChars = document.getElementById('rteStatusChars');
+
+    try {
+      document.execCommand('defaultParagraphSeparator', false, 'p');
+      document.execCommand('styleWithCSS', false, false);
+    } catch {}
 
     function extractYouTubeEmbed(rawUrl) {
       try {
@@ -1733,6 +1879,356 @@
       }
     }
 
+    function saveRteSelection() {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && editorEl.contains(sel.anchorNode)) {
+        savedRteRange = sel.getRangeAt(0).cloneRange();
+      }
+    }
+
+    function restoreRteSelection() {
+      editorEl.focus();
+      if (savedRteRange) {
+        try {
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(savedRteRange);
+        } catch {}
+      }
+    }
+
+    function isBlockTag(el) {
+      return el && el.nodeType === 1 && /^(P|DIV|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|LI)$/.test(el.tagName);
+    }
+
+    function getClosestBlock(node) {
+      let cur = node && node.nodeType === 3 ? node.parentElement : node;
+      while (cur && cur !== editorEl) {
+        if (isBlockTag(cur)) return cur;
+        cur = cur.parentElement;
+      }
+      return null;
+    }
+
+    function getSelectedBlocks() {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return [];
+      const range = sel.getRangeAt(0);
+      if (!editorEl.contains(range.commonAncestorContainer)) return [];
+
+      const found = [];
+      const startBlock = getClosestBlock(range.startContainer);
+      const endBlock = getClosestBlock(range.endContainer);
+
+      if (startBlock && startBlock === endBlock) {
+        return [startBlock];
+      }
+
+      const candidates = Array.from(editorEl.querySelectorAll('p, div, h1, h2, h3, h4, h5, h6, blockquote, li'));
+      for (const el of candidates) {
+        try {
+          if (range.intersectsNode(el)) {
+            found.push(el);
+          }
+        } catch {}
+      }
+
+      if (found.length === 0 && startBlock) found.push(startBlock);
+      return found.filter((el) => !found.some((other) => other !== el && el.contains(other)));
+    }
+
+    function applyBlockTag(targetTag) {
+      restoreRteSelection();
+      const tag = String(targetTag || 'P').toUpperCase();
+      let blocks = getSelectedBlocks();
+
+      if (blocks.length === 0) {
+        if (!editorEl.innerHTML.trim()) {
+          editorEl.innerHTML = '<' + tag.toLowerCase() + '><br></' + tag.toLowerCase() + '>';
+          const range = document.createRange();
+          range.setStart(editorEl.firstChild, 0);
+          range.collapse(true);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          updateRteToolbarState();
+          return;
+        }
+        try {
+          document.execCommand('formatBlock', false, '<' + tag + '>');
+        } catch {
+          document.execCommand('formatBlock', false, tag);
+        }
+        updateRteToolbarState();
+        return;
+      }
+
+      const newNodes = [];
+      for (const blk of blocks) {
+        if (blk.tagName === 'LI') {
+          if (tag === 'P') {
+            document.execCommand('outdent', false, null);
+          } else {
+            const inner = blk.innerHTML;
+            const replacement = document.createElement(tag.toLowerCase());
+            replacement.innerHTML = inner;
+            if (blk.style.textAlign) replacement.style.textAlign = blk.style.textAlign;
+            blk.innerHTML = '';
+            blk.appendChild(replacement);
+            newNodes.push(replacement);
+          }
+          continue;
+        }
+        const replacement = document.createElement(tag.toLowerCase());
+        if (blk.style && blk.style.textAlign) {
+          replacement.style.textAlign = blk.style.textAlign;
+        }
+        while (blk.firstChild) {
+          replacement.appendChild(blk.firstChild);
+        }
+        if (!replacement.innerHTML.trim()) replacement.innerHTML = '<br>';
+        blk.replaceWith(replacement);
+        newNodes.push(replacement);
+      }
+
+      if (newNodes.length > 0) {
+        const sel = window.getSelection();
+        const r = document.createRange();
+        r.setStart(newNodes[0], 0);
+        r.setEnd(newNodes[newNodes.length - 1], newNodes[newNodes.length - 1].childNodes.length);
+        sel.removeAllRanges();
+        sel.addRange(r);
+        saveRteSelection();
+      }
+      updateRteToolbarState();
+    }
+
+    function applyAlignment(align) {
+      restoreRteSelection();
+      const blocks = getSelectedBlocks();
+      if (blocks.length === 0) {
+        const map = { left: 'justifyLeft', center: 'justifyCenter', right: 'justifyRight', justify: 'justifyFull' };
+        document.execCommand(map[align] || 'justifyLeft', false, null);
+      } else {
+        for (const blk of blocks) {
+          blk.removeAttribute('align');
+          blk.style.textAlign = align === 'left' ? '' : align;
+          if (!blk.getAttribute('style') || !blk.getAttribute('style').trim()) {
+            blk.removeAttribute('style');
+          }
+          // Also clear stuck alignments on nested children
+          blk.querySelectorAll('[align], [style*="text-align"]').forEach((child) => {
+            child.removeAttribute('align');
+            child.style.textAlign = '';
+            if (!child.getAttribute('style') || !child.getAttribute('style').trim()) {
+              child.removeAttribute('style');
+            }
+          });
+        }
+      }
+      saveRteSelection();
+      updateRteToolbarState();
+    }
+
+    function unwrapTagsInRange(range, tagNames, styleProp) {
+      const container = document.createElement('div');
+      container.appendChild(range.extractContents());
+      container.querySelectorAll(tagNames.join(',')).forEach((el) => {
+        const frag = document.createDocumentFragment();
+        while (el.firstChild) frag.appendChild(el.firstChild);
+        el.replaceWith(frag);
+      });
+      if (styleProp) {
+        container.querySelectorAll('[style]').forEach((el) => {
+          el.style[styleProp] = '';
+          if (!el.getAttribute('style') || !el.getAttribute('style').trim()) {
+            el.removeAttribute('style');
+          }
+        });
+      }
+      const frag = document.createDocumentFragment();
+      while (container.firstChild) frag.appendChild(container.firstChild);
+      range.insertNode(frag);
+    }
+
+    function toggleInlineFormat(cmd) {
+      restoreRteSelection();
+      const beforeState = (() => {
+        try { return document.queryCommandState(cmd); } catch { return false; }
+      })();
+
+      try {
+        document.execCommand('styleWithCSS', false, false);
+        document.execCommand(cmd, false, null);
+      } catch {}
+
+      // Robust fallback if browser refuses to turn OFF stubborn underline/italic/bold/strike
+      if (beforeState) {
+        const afterState = (() => {
+          try { return document.queryCommandState(cmd); } catch { return false; }
+        })();
+        const sel = window.getSelection();
+        if (afterState && sel && sel.rangeCount > 0) {
+          const map = {
+            bold: { tags: ['b', 'strong'], style: 'fontWeight' },
+            italic: { tags: ['i', 'em'], style: 'fontStyle' },
+            underline: { tags: ['u'], style: 'textDecoration' },
+            strikeThrough: { tags: ['s', 'strike', 'del'], style: 'textDecoration' },
+            subscript: { tags: ['sub'], style: '' },
+            superscript: { tags: ['sup'], style: '' },
+          };
+          const cfg = map[cmd];
+          if (cfg) {
+            if (!sel.isCollapsed) {
+              unwrapTagsInRange(sel.getRangeAt(0), cfg.tags, cfg.style);
+            } else {
+              // Unwrap nearest ancestor tag if cursor is collapsed inside it
+              let cur = sel.anchorNode && sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+              while (cur && cur !== editorEl) {
+                if (cfg.tags.includes(cur.tagName.toLowerCase())) {
+                  const parent = cur.parentNode;
+                  while (cur.firstChild) parent.insertBefore(cur.firstChild, cur);
+                  parent.removeChild(cur);
+                  break;
+                }
+                if (cfg.style && cur.style && cur.style[cfg.style]) {
+                  cur.style[cfg.style] = '';
+                  if (!cur.getAttribute('style') || !cur.getAttribute('style').trim()) {
+                    cur.removeAttribute('style');
+                  }
+                }
+                cur = cur.parentElement;
+              }
+            }
+          }
+        }
+      }
+
+      saveRteSelection();
+      updateRteToolbarState();
+    }
+
+    function applyFontSize(pxVal) {
+      restoreRteSelection();
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+      if (sel.isCollapsed) {
+        const blk = getClosestBlock(sel.anchorNode);
+        if (blk) {
+          blk.style.fontSize = pxVal || '';
+          if (!blk.getAttribute('style') || !blk.getAttribute('style').trim()) blk.removeAttribute('style');
+        }
+        updateRteToolbarState();
+        return;
+      }
+      const range = sel.getRangeAt(0);
+      if (!pxVal) {
+        unwrapTagsInRange(range, [], 'fontSize');
+      } else {
+        const span = document.createElement('span');
+        span.style.fontSize = pxVal;
+        span.appendChild(range.extractContents());
+        span.querySelectorAll('[style*="font-size"]').forEach((c) => {
+          c.style.fontSize = '';
+          if (!c.getAttribute('style') || !c.getAttribute('style').trim()) c.removeAttribute('style');
+        });
+        range.insertNode(span);
+        const r = document.createRange();
+        r.selectNodeContents(span);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+      saveRteSelection();
+      updateRteToolbarState();
+    }
+
+    function applyCssColor(cmd, hexVal) {
+      restoreRteSelection();
+      try {
+        document.execCommand('styleWithCSS', false, true);
+        document.execCommand(cmd, false, hexVal);
+        document.execCommand('styleWithCSS', false, false);
+      } catch {}
+      saveRteSelection();
+      updateRteToolbarState();
+    }
+
+    function clearSelectionFormatting() {
+      restoreRteSelection();
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+      try { document.execCommand('removeFormat', false, null); } catch {}
+      if (!sel.isCollapsed) {
+        unwrapTagsInRange(sel.getRangeAt(0), ['b', 'strong', 'i', 'em', 'u', 's', 'strike', 'del', 'sub', 'sup', 'mark', 'font'], '');
+        const r = sel.getRangeAt(0);
+        const parent = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
+        if (parent && editorEl.contains(parent)) {
+          parent.querySelectorAll('[style]').forEach((el) => {
+            el.style.color = '';
+            el.style.backgroundColor = '';
+            el.style.fontSize = '';
+            el.style.fontWeight = '';
+            el.style.fontStyle = '';
+            el.style.textDecoration = '';
+            if (!el.getAttribute('style') || !el.getAttribute('style').trim()) el.removeAttribute('style');
+          });
+        }
+      }
+      applyBlockTag('P');
+      applyAlignment('left');
+      updateRteToolbarState();
+    }
+
+    function updateRteToolbarState() {
+      const sel = window.getSelection();
+      const insideEditor = Boolean(sel && sel.rangeCount > 0 && editorEl.contains(sel.anchorNode));
+
+      document.querySelectorAll('.rte-btn[data-toggle]').forEach((btn) => {
+        let active = false;
+        if (insideEditor) {
+          try { active = document.queryCommandState(btn.dataset.toggle); } catch {}
+        }
+        btn.classList.toggle('active', Boolean(active));
+      });
+
+      document.querySelectorAll('.rte-btn[data-cmd]').forEach((btn) => {
+        const cmd = btn.dataset.cmd;
+        let active = false;
+        if (insideEditor && (cmd === 'insertUnorderedList' || cmd === 'insertOrderedList')) {
+          try { active = document.queryCommandState(cmd); } catch {}
+        }
+        btn.classList.toggle('active', Boolean(active));
+      });
+
+      let blockLabel = 'Normal (P)';
+      let blockVal = 'P';
+      let currentAlign = 'left';
+      if (insideEditor) {
+        const blk = getClosestBlock(sel.anchorNode);
+        if (blk) {
+          const t = blk.tagName.toUpperCase();
+          if (t === 'H1' || t === 'H2') { blockVal = 'H2'; blockLabel = 'Heading 1 (H2)'; }
+          else if (t === 'H3') { blockVal = 'H3'; blockLabel = 'Heading 2 (H3)'; }
+          else if (t === 'H4') { blockVal = 'H4'; blockLabel = 'Heading 3 (H4)'; }
+          else if (t === 'BLOCKQUOTE') { blockVal = 'BLOCKQUOTE'; blockLabel = 'Quote'; }
+          else if (t === 'LI') { blockLabel = 'List Item'; }
+          currentAlign = (blk.style && blk.style.textAlign) || blk.getAttribute('align') || 'left';
+          if (currentAlign === 'start') currentAlign = 'left';
+        }
+      }
+      if (rteBlockSelect) rteBlockSelect.value = blockVal;
+      if (rteStatusBlock) rteStatusBlock.textContent = blockLabel;
+
+      document.querySelectorAll('.rte-btn[data-align]').forEach((btn) => {
+        btn.classList.toggle('active', insideEditor && btn.dataset.align === currentAlign);
+      });
+
+      const plain = (editorEl.innerText || '').trim();
+      const words = plain ? plain.split(/\s+/).filter(Boolean).length : 0;
+      if (rteStatusWords) rteStatusWords.textContent = String(words);
+      if (rteStatusChars) rteStatusChars.textContent = String(plain.length);
+    }
+
     function getArticleHtmlValue() {
       return htmlSourceMode ? sourceEl.value.trim() : editorEl.innerHTML.trim();
     }
@@ -1745,7 +2241,18 @@
         : str.split(/\n{2,}/).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('');
       editorEl.innerHTML = html;
       sourceEl.value = html;
+      updateRteToolbarState();
     }
+
+    document.addEventListener('selectionchange', () => {
+      if (document.activeElement === editorEl || editorEl.contains(window.getSelection()?.anchorNode || null)) {
+        saveRteSelection();
+        updateRteToolbarState();
+      }
+    });
+    editorEl.addEventListener('keyup', () => { saveRteSelection(); updateRteToolbarState(); });
+    editorEl.addEventListener('mouseup', () => { saveRteSelection(); updateRteToolbarState(); });
+    editorEl.addEventListener('input', updateRteToolbarState);
 
     document.getElementById('btnToggleHtmlMode').onclick = () => {
       htmlSourceMode = !htmlSourceMode;
@@ -1759,45 +2266,187 @@
         sourceEl.classList.add('hidden');
         editorEl.classList.remove('hidden');
         document.getElementById('btnToggleHtmlMode').textContent = 'HTML Source';
+        updateRteToolbarState();
       }
     };
 
+    document.getElementById('btnRteUndo').onclick = () => { restoreRteSelection(); document.execCommand('undo', false, null); updateRteToolbarState(); };
+    document.getElementById('btnRteRedo').onclick = () => { restoreRteSelection(); document.execCommand('redo', false, null); updateRteToolbarState(); };
+    document.getElementById('btnRteClearFormat').onclick = clearSelectionFormatting;
+    document.getElementById('btnRteNormalize').onclick = () => { applyBlockTag('P'); applyAlignment('left'); };
+
+    rteBlockSelect.onchange = () => {
+      applyBlockTag(rteBlockSelect.value);
+    };
+
+    rteFontSizeSelect.onchange = () => {
+      applyFontSize(rteFontSizeSelect.value);
+      rteFontSizeSelect.value = '';
+    };
+
+    document.querySelectorAll('.rte-btn[data-toggle]').forEach((btn) => {
+      btn.onmousedown = (e) => e.preventDefault();
+      btn.onclick = () => toggleInlineFormat(btn.dataset.toggle);
+    });
+
+    document.querySelectorAll('.rte-btn[data-align]').forEach((btn) => {
+      btn.onmousedown = (e) => e.preventDefault();
+      btn.onclick = () => applyAlignment(btn.dataset.align);
+    });
+
     document.querySelectorAll('.rte-btn[data-cmd]').forEach((btn) => {
+      btn.onmousedown = (e) => e.preventDefault();
       btn.onclick = () => {
-        editorEl.focus();
+        restoreRteSelection();
         document.execCommand(btn.dataset.cmd, false, null);
+        saveRteSelection();
+        updateRteToolbarState();
       };
     });
 
-    document.querySelectorAll('.rte-btn[data-block]').forEach((btn) => {
-      btn.onclick = () => {
-        editorEl.focus();
-        document.execCommand('formatBlock', false, btn.dataset.block);
-      };
-    });
+    document.getElementById('rteForeColor').oninput = (e) => applyCssColor('foreColor', e.target.value);
+    document.getElementById('rteBackColor').oninput = (e) => applyCssColor('hiliteColor', e.target.value);
 
-    document.getElementById('btnRteLink').onclick = () => {
-      const url = prompt('Enter URL (https://... or /news/...):');
-      if (!url) return;
-      editorEl.focus();
-      const sel = window.getSelection();
-      if (sel && sel.toString().trim()) {
-        document.execCommand('createLink', false, url.trim());
-      } else {
-        const text = prompt('Link display text:', url) || url;
-        document.execCommand('insertHTML', false, '<a href="' + esc(url.trim()) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + '</a>');
+    // Custom Link Modal with Live News & E-Paper Pickers (creates preview cards on frontend!)
+    const linkModal = document.getElementById('rteLinkModal');
+    const linkTextInput = document.getElementById('rteLinkText');
+    const linkUrlInput = document.getElementById('rteLinkUrl');
+    const linkSearchInput = document.getElementById('rteLinkSearch');
+    const linkPickerWrap = document.getElementById('rteLinkPickerWrap');
+    const linkPickList = document.getElementById('rteLinkPickList');
+    const btnLinkRemove = document.getElementById('btnRteLinkRemove');
+    let editingAnchorEl = null;
+
+    function renderLinkPickItems() {
+      const q = (linkSearchInput.value || '').trim().toLowerCase();
+      if (activeLinkTab === 'news') {
+        const list = (state.articles || []).filter((a) => !q || (a.title || '').toLowerCase().includes(q) || (a.slug || '').toLowerCase().includes(q)).slice(0, 25);
+        linkPickList.innerHTML = list.length
+          ? list.map((a) => '<button type="button" class="rte-pick-item" data-url="/news/' + esc(a.slug || '') + '" data-title="' + esc(a.title || '') + '">' +
+              (a.coverImageUrl ? '<img src="' + esc(a.coverImageUrl) + '" alt="" />' : '') +
+              '<div style="min-width:0;flex:1;"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(a.title || '') + '</div><div style="font-size:10px;color:#6b7280;">/news/' + esc(a.slug || '') + '</div></div></button>').join('')
+          : '<div style="padding:12px;font-size:12px;color:#6b7280;text-align:center;">No matching news articles</div>';
+      } else if (activeLinkTab === 'epaper') {
+        const list = (state.epaperEditions || []).filter((ed) => !q || (ed.title || '').toLowerCase().includes(q) || (ed.date || '').includes(q) || (ed.categoryName || '').toLowerCase().includes(q)).slice(0, 25);
+        linkPickList.innerHTML = list.length
+          ? list.map((ed) => {
+              const titleLabel = ed.title || (ed.categoryName + (ed.date ? ' (' + ed.date + ')' : ''));
+              return '<button type="button" class="rte-pick-item" data-url="/epaper/' + esc(ed.id || '') + '" data-title="' + esc(titleLabel) + '">' +
+                (ed.coverImageUrl ? '<img src="' + esc(ed.coverImageUrl) + '" alt="" />' : '') +
+                '<div style="min-width:0;flex:1;"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(titleLabel) + '</div><div style="font-size:10px;color:#059669;">/epaper/' + esc(ed.id || '') + ' · ' + esc(ed.date || '') + '</div></div></button>';
+            }).join('')
+          : '<div style="padding:12px;font-size:12px;color:#6b7280;text-align:center;">No matching e-paper editions</div>';
       }
+      linkPickList.querySelectorAll('.rte-pick-item').forEach((item) => {
+        item.onclick = () => {
+          linkUrlInput.value = item.dataset.url || '';
+          if (!linkTextInput.value.trim()) {
+            linkTextInput.value = activeLinkTab === 'epaper' ? 'আজকের ই-পেপার পড়ুন' : (item.dataset.title || '');
+          }
+        };
+      });
+    }
+
+    function setLinkTab(tab) {
+      activeLinkTab = tab;
+      document.querySelectorAll('[data-linktab]').forEach((b) => b.classList.toggle('active', b.dataset.linktab === tab));
+      if (tab === 'custom') {
+        linkPickerWrap.classList.add('hidden');
+      } else {
+        linkPickerWrap.classList.remove('hidden');
+        renderLinkPickItems();
+      }
+    }
+
+    document.querySelectorAll('[data-linktab]').forEach((b) => {
+      b.onclick = () => setLinkTab(b.dataset.linktab);
+    });
+    linkSearchInput.oninput = renderLinkPickItems;
+
+    function closeRteLinkModal() {
+      linkModal.classList.add('hidden');
+      editingAnchorEl = null;
+    }
+
+    document.getElementById('btnRteLinkClose').onclick = closeRteLinkModal;
+    document.getElementById('btnRteLinkCancel').onclick = closeRteLinkModal;
+
+    document.getElementById('btnRteLink').onmousedown = (e) => e.preventDefault();
+    document.getElementById('btnRteLink').onclick = () => {
+      saveRteSelection();
+      const sel = window.getSelection();
+      let existingA = null;
+      if (sel && sel.anchorNode) {
+        let cur = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+        while (cur && cur !== editorEl) {
+          if (cur.tagName === 'A') { existingA = cur; break; }
+          cur = cur.parentElement;
+        }
+      }
+      editingAnchorEl = existingA;
+      linkUrlInput.value = existingA ? (existingA.getAttribute('href') || '') : '';
+      linkTextInput.value = existingA ? (existingA.textContent || '') : (sel ? sel.toString().trim() : '');
+      linkSearchInput.value = '';
+      btnLinkRemove.classList.toggle('hidden', !existingA);
+      setLinkTab('custom');
+      linkModal.classList.remove('hidden');
+      linkUrlInput.focus();
+    };
+
+    btnLinkRemove.onclick = () => {
+      if (editingAnchorEl && editingAnchorEl.parentNode) {
+        const parent = editingAnchorEl.parentNode;
+        while (editingAnchorEl.firstChild) parent.insertBefore(editingAnchorEl.firstChild, editingAnchorEl);
+        parent.removeChild(editingAnchorEl);
+      }
+      closeRteLinkModal();
+      updateRteToolbarState();
+    };
+
+    document.getElementById('btnRteLinkApply').onclick = () => {
+      const url = (linkUrlInput.value || '').trim();
+      if (!url) { linkUrlInput.focus(); return; }
+      const text = (linkTextInput.value || '').trim() || url;
+      const isInternal = url.startsWith('/');
+      if (editingAnchorEl) {
+        editingAnchorEl.setAttribute('href', url);
+        editingAnchorEl.textContent = text;
+        if (isInternal) {
+          editingAnchorEl.removeAttribute('target');
+          editingAnchorEl.removeAttribute('rel');
+        } else {
+          editingAnchorEl.setAttribute('target', '_blank');
+          editingAnchorEl.setAttribute('rel', 'noopener noreferrer');
+        }
+      } else {
+        restoreRteSelection();
+        const attrs = isInternal ? '' : ' target="_blank" rel="noopener noreferrer"';
+        const isCardLink = /^\/(news|epaper)(\/|$)/.test(url);
+        const html = isCardLink
+          ? '<p><a href="' + esc(url) + '"' + attrs + '>' + esc(text) + '</a></p><p><br></p>'
+          : '<a href="' + esc(url) + '"' + attrs + '>' + esc(text) + '</a>';
+        document.execCommand('insertHTML', false, html);
+      }
+      closeRteLinkModal();
+      updateRteToolbarState();
+    };
+
+    document.getElementById('btnRteHr').onclick = () => {
+      restoreRteSelection();
+      document.execCommand('insertHTML', false, '<hr /><p><br></p>');
+      updateRteToolbarState();
     };
 
     document.getElementById('btnRteImage').onclick = () => {
       const url = prompt('Enter Image URL (https://...):');
       if (!url) return;
       const caption = prompt('Optional caption (leave blank for none):') || '';
-      editorEl.focus();
+      restoreRteSelection();
       const fig = caption
         ? '<figure><img src="' + esc(url.trim()) + '" alt="' + esc(caption) + '" /><figcaption>' + esc(caption) + '</figcaption></figure><p><br></p>'
         : '<p><img src="' + esc(url.trim()) + '" alt="Article photo" /></p>';
       document.execCommand('insertHTML', false, fig);
+      updateRteToolbarState();
     };
 
     document.getElementById('btnRteUploadImage').onclick = () => {
@@ -1826,8 +2475,9 @@
         html += '</tr>';
       }
       html += '</tbody></table><p><br></p>';
-      editorEl.focus();
+      restoreRteSelection();
       document.execCommand('insertHTML', false, html);
+      updateRteToolbarState();
     };
 
     document.getElementById('btnRteYoutube').onclick = () => {
@@ -1838,8 +2488,9 @@
         alert('Invalid YouTube URL');
         return;
       }
-      editorEl.focus();
+      restoreRteSelection();
       document.execCommand('insertHTML', false, '<div class="embed-responsive"><iframe src="' + embed + '" allowfullscreen loading="lazy"></iframe></div><p><br></p>');
+      updateRteToolbarState();
     };
 
     editorEl.addEventListener('paste', (e) => {
@@ -1849,6 +2500,7 @@
         if (embed) {
           e.preventDefault();
           document.execCommand('insertHTML', false, '<div class="embed-responsive"><iframe src="' + embed + '" allowfullscreen loading="lazy"></iframe></div><p><br></p>');
+          updateRteToolbarState();
         }
       }
     });
@@ -2110,8 +2762,91 @@
       state.epaperEditions = epEdSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.date||'').localeCompare(a.date||''));
       state.teamMembers = tmSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||999)-(b.order||999));
 
+      // Auto-promote due scheduled articles & e-paper editions silently on admin load
+      const nowMs = Date.now();
+      const promoTasks = [];
+      state.articles.forEach(a => {
+        if (a.status === 'scheduled') {
+          const ms = tsToMillis(a.scheduledAt);
+          if (ms > 0 && ms <= nowMs) {
+            promoTasks.push(
+              updateDoc(doc(db, 'articles', a.id), {
+                status: 'published',
+                publishedAt: a.scheduledAt || serverTimestamp(),
+                updatedAt: serverTimestamp()
+              }).then(() => { a.status = 'published'; }).catch(() => {})
+            );
+          }
+        }
+      });
+      state.epaperEditions.forEach(ed => {
+        if (ed.status === 'scheduled') {
+          const ms = tsToMillis(ed.scheduledAt);
+          if (ms > 0 && ms <= nowMs) {
+            promoTasks.push(
+              updateDoc(doc(db, 'epaper_editions', ed.id), {
+                status: 'published',
+                updatedAt: serverTimestamp()
+              }).then(() => { ed.status = 'published'; }).catch(() => {})
+            );
+          }
+        }
+      });
+      if (promoTasks.length > 0) {
+        await Promise.allSettled(promoTasks);
+      }
+
       renderAll();
     }
+
+    function tsToMillis(val) {
+      if (!val) return 0;
+      if (typeof val.toMillis === 'function') return val.toMillis();
+      if (typeof val.seconds === 'number') return val.seconds * 1000;
+      const d = new Date(val);
+      return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+    }
+
+    function toDatetimeLocalValue(val) {
+      const ms = tsToMillis(val);
+      if (!ms) return '';
+      const d = new Date(ms);
+      const pad = n => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function formatScheduledDisplay(val) {
+      const ms = tsToMillis(val);
+      if (!ms) return '';
+      try {
+        return new Date(ms).toLocaleString('bn-BD', { dateStyle: 'short', timeStyle: 'short' });
+      } catch {
+        return new Date(ms).toLocaleString();
+      }
+    }
+
+    function parseScheduledTimestamp(inputVal) {
+      const raw = (inputVal || '').trim();
+      if (!raw) return null;
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return null;
+      return Timestamp.fromDate(d);
+    }
+
+    function syncArticleScheduleUI() {
+      const st = document.getElementById('artStatus')?.value || 'published';
+      const wrap = document.getElementById('artScheduledAtWrap');
+      if (wrap) wrap.classList.toggle('hidden', st !== 'scheduled');
+    }
+
+    function syncEpaperScheduleUI() {
+      const st = document.getElementById('epEdStatus')?.value || 'published';
+      const wrap = document.getElementById('epEdScheduledAtWrap');
+      if (wrap) wrap.classList.toggle('hidden', st !== 'scheduled');
+    }
+
+    document.getElementById('artStatus')?.addEventListener('change', syncArticleScheduleUI);
+    document.getElementById('epEdStatus')?.addEventListener('change', syncEpaperScheduleUI);
 
     function renderAll() {
       renderAnalytics();
@@ -2393,6 +3128,15 @@
       const metaDescription = (excerpt || plainText).slice(0, 320);
       const metaImageUrl = coverImageUrl;
 
+      const statusVal = document.getElementById('artStatus').value;
+      const scheduledAtTs = statusVal === 'scheduled'
+        ? parseScheduledTimestamp(document.getElementById('artScheduledAt')?.value)
+        : null;
+      if (statusVal === 'scheduled' && !scheduledAtTs) {
+        toast('সিডিউলড সংবাদের জন্য প্রকাশের তারিখ ও সময় নির্বাচন করুন');
+        return;
+      }
+
       const existing = id ? state.articles.find(a => a.id === id) : null;
       const payload = {
         title: title.slice(0, 220),
@@ -2413,7 +3157,8 @@
         authorDesignation: document.getElementById('artAuthorDesignation').value.trim().slice(0, 100),
         authorAddress: document.getElementById('artAuthorAddress').value.trim().slice(0, 160),
         authorPhotoUrl: document.getElementById('artAuthorPhoto').value.trim().slice(0, 1000),
-        status: document.getElementById('artStatus').value,
+        status: statusVal,
+        scheduledAt: scheduledAtTs,
         isFeatured: document.getElementById('artFeatured').checked,
         isBreaking: document.getElementById('artBreaking').checked,
         isTrending: document.getElementById('artTrending').checked,
@@ -2423,19 +3168,21 @@
         metaTitle,
         metaDescription,
         metaImageUrl,
-        publishedAt: existing?.publishedAt || serverTimestamp(),
+        publishedAt: statusVal === 'scheduled' && scheduledAtTs ? scheduledAtTs : (existing?.publishedAt || serverTimestamp()),
         updatedAt: serverTimestamp()
       };
 
       if (id) {
         await updateDoc(doc(db, 'articles', id), { ...payload, createdAt: existing.createdAt });
-        toast('Article updated');
+        toast(statusVal === 'scheduled' ? 'Article scheduled' : 'Article updated');
       } else {
         await addDoc(collection(db, 'articles'), { ...payload, createdAt: serverTimestamp() });
-        toast('Article published');
+        toast(statusVal === 'scheduled' ? 'Article scheduled' : 'Article published');
       }
       document.getElementById('articleForm').reset();
       document.getElementById('artId').value = '';
+      if (document.getElementById('artScheduledAt')) document.getElementById('artScheduledAt').value = '';
+      syncArticleScheduleUI();
       document.getElementById('slugVerifyStatus').innerHTML = '';
       slugManuallyEdited = false;
       syncArticleMediaTypeUI();
@@ -2446,6 +3193,8 @@
     document.getElementById('btnResetArticle').onclick = () => {
       document.getElementById('articleForm').reset();
       document.getElementById('artId').value = '';
+      if (document.getElementById('artScheduledAt')) document.getElementById('artScheduledAt').value = '';
+      syncArticleScheduleUI();
       document.getElementById('slugVerifyStatus').innerHTML = '';
       slugManuallyEdited = false;
       syncArticleMediaTypeUI();
@@ -2536,18 +3285,28 @@
     }
 
     function renderArticlesTable() {
-      document.getElementById('articlesTableBody').innerHTML = state.articles.map(a =>
-        '<tr>' +
+      document.getElementById('articlesTableBody').innerHTML = state.articles.map(a => {
+        let statusHtml = '';
+        if (a.status === 'published') {
+          statusHtml = '<span style="color:#059669;font-weight:600;">প্রকাশিত</span>';
+        } else if (a.status === 'scheduled') {
+          const whenStr = formatScheduledDisplay(a.scheduledAt);
+          statusHtml = '<span style="display:inline-block;padding:2px 8px;border-radius:6px;background:#fef3c7;color:#92400e;font-weight:600;font-size:11px;">সিডিউলড</span>' +
+            (whenStr ? '<br><span style="font-size:10px;color:#78350f;">' + esc(whenStr) + '</span>' : '');
+        } else {
+          statusHtml = '<span style="color:#6b7280;">ড্রাফট</span>';
+        }
+        return '<tr>' +
         '<td><strong>' + esc(a.title) + '</strong><br><span style="font-size:11px;color:#6b7280;">/news/' + esc(a.slug) + '</span></td>' +
         '<td>' + esc((a.divisionName || '-') + ' / ' + (a.categoryName || '-')) + '</td>' +
-        '<td>' + esc(a.status) + '</td>' +
+        '<td>' + statusHtml + '</td>' +
         '<td style="font-family:monospace;">' + (a.views||0) + '</td>' +
         '<td style="white-space:nowrap;">' +
           '<button class="btn btn-sm btn-outline" data-edit-art="' + esc(a.id) + '">Edit</button> ' +
           '<button class="btn btn-sm btn-red" data-del-art="' + esc(a.id) + '">Delete</button>' +
         '</td>' +
-        '</tr>'
-      ).join('') || '<tr><td colspan="5">No articles created yet.</td></tr>';
+        '</tr>';
+      }).join('') || '<tr><td colspan="5">No articles created yet.</td></tr>';
 
       document.querySelectorAll('[data-edit-art]').forEach(b => {
         b.onclick = () => {
@@ -2579,6 +3338,10 @@
           document.getElementById('artBreaking').checked = Boolean(a.isBreaking);
           document.getElementById('artTrending').checked = Boolean(a.isTrending);
           document.getElementById('artStatus').value = a.status || 'published';
+          if (document.getElementById('artScheduledAt')) {
+            document.getElementById('artScheduledAt').value = a.status === 'scheduled' ? toDatetimeLocalValue(a.scheduledAt) : '';
+          }
+          syncArticleScheduleUI();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         };
       });
@@ -3623,18 +4386,28 @@
     function renderEpaperEditions() {
       const tbody = document.getElementById('epEditionsTableBody');
       if (!tbody) return;
-      tbody.innerHTML = state.epaperEditions.map(ed =>
-        '<tr>' +
+      tbody.innerHTML = state.epaperEditions.map(ed => {
+        let epStatusHtml = '';
+        if (ed.status === 'published') {
+          epStatusHtml = '<span style="color:#059669;font-weight:600;">প্রকাশিত</span>';
+        } else if (ed.status === 'scheduled') {
+          const whenStr = formatScheduledDisplay(ed.scheduledAt);
+          epStatusHtml = '<span style="display:inline-block;padding:2px 8px;border-radius:6px;background:#fef3c7;color:#92400e;font-weight:600;font-size:11px;">সিডিউলড</span>' +
+            (whenStr ? '<br><span style="font-size:10px;color:#78350f;">' + esc(whenStr) + '</span>' : '');
+        } else {
+          epStatusHtml = '<span style="color:#6b7280;">ড্রাফট</span>';
+        }
+        return '<tr>' +
         '<td style="font-family:monospace;white-space:nowrap;">' + esc(ed.date) + '</td>' +
         '<td>' + esc(ed.categoryName || '-') + '</td>' +
         '<td>' + esc(ed.title || '-') + '</td>' +
         '<td>' + esc(ed.pageCount || 0) + '</td>' +
-        '<td>' + (ed.status === 'published' ? '<span style="color:#059669;font-weight:600;">প্রকাশিত</span>' : 'ড্রাফট') + '</td>' +
+        '<td>' + epStatusHtml + '</td>' +
         '<td style="white-space:nowrap;">' +
         '<button type="button" class="btn btn-sm btn-outline" data-edit-eped="' + esc(ed.id) + '">সম্পাদনা</button> ' +
         '<button type="button" class="btn btn-sm btn-red" data-del-eped="' + esc(ed.id) + '">মুছুন</button>' +
-        '</td></tr>'
-      ).join('') || '<tr><td colspan="6">এখনো কোনো পত্রিকা সংরক্ষিত হয়নি।</td></tr>';
+        '</td></tr>';
+      }).join('') || '<tr><td colspan="6">এখনো কোনো পত্রিকা সংরক্ষিত হয়নি।</td></tr>';
 
       tbody.querySelectorAll('[data-edit-eped]').forEach(b => {
         b.onclick = async () => {
@@ -3645,6 +4418,10 @@
           document.getElementById('epEdCat').value = ed.categoryId || '';
           document.getElementById('epEdTitle').value = ed.title || '';
           document.getElementById('epEdStatus').value = ed.status || 'published';
+          if (document.getElementById('epEdScheduledAt')) {
+            document.getElementById('epEdScheduledAt').value = ed.status === 'scheduled' ? toDatetimeLocalValue(ed.scheduledAt) : '';
+          }
+          syncEpaperScheduleUI();
           epSetProgress('পাতাগুলো লোড হচ্ছে...');
           try {
             const pSnap = await getDocs(query(collection(db, 'epaper_editions', ed.id, 'pages'), limit(150)));
@@ -3853,6 +4630,8 @@
       document.getElementById('epEdEditId').value = '';
       document.getElementById('epEdTitle').value = '';
       document.getElementById('epEdStatus').value = 'published';
+      if (document.getElementById('epEdScheduledAt')) document.getElementById('epEdScheduledAt').value = '';
+      syncEpaperScheduleUI();
       epDraftPages = [];
       epRemovedPageIds = [];
       epSetProgress('');
@@ -3867,6 +4646,9 @@
       const title = document.getElementById('epEdTitle').value.trim().slice(0, 160);
       const status = document.getElementById('epEdStatus').value;
       const editId = document.getElementById('epEdEditId').value.trim();
+      const scheduledAtTs = status === 'scheduled'
+        ? parseScheduledTimestamp(document.getElementById('epEdScheduledAt')?.value)
+        : null;
 
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
         toast('সঠিক তারিখ নির্বাচন করুন (YYYY-MM-DD)');
@@ -3874,6 +4656,10 @@
       }
       if (!catId || !cat) {
         toast('প্রথমে একটি পত্রিকার ক্যাটাগরি তৈরি ও নির্বাচন করুন');
+        return;
+      }
+      if (status === 'scheduled' && !scheduledAtTs) {
+        toast('সিডিউলড পত্রিকার জন্য প্রকাশের তারিখ ও সময় নির্বাচন করুন');
         return;
       }
       if (epDraftPages.length === 0) {
@@ -3897,6 +4683,7 @@
           pageCount: epDraftPages.length,
           coverImageUrl: epDraftPages[0].imageUrl.slice(0, 2000),
           status,
+          scheduledAt: scheduledAtTs,
           createdAt: existingEd?.createdAt || serverTimestamp(),
           updatedAt: serverTimestamp()
         });
